@@ -160,3 +160,8 @@
 @media(max-width:767px) and (prefers-reduced-motion:reduce) { .plowConvoy { left: max(0px, calc(50% - 169px)); } }
 
 .plowConvoy .photoPlow { bottom: 0; }
+
+/* Keep the hit target fixed under the pointer while clicking. */
+.plowConvoy:has(.towedBanner:focus-visible) { animation: convoy-pass 27s linear infinite paused; left: 0; }
+.plowConvoy { z-index: 3; }
+@media(max-width:767px) { .plowConvoy:has(.towedBanner:focus-visible) { animation-duration: 22s; left: 0; } }
