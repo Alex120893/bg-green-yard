@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { LandscapingVideo } from "./LandscapingVideo";
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n";
 import styles from "./GardenLighting.module.css";
@@ -11,7 +11,7 @@ export function HomeLandscaping({ locale }: { locale: Locale }) {
   return <section className={styles.section} aria-labelledby="home-landscaping-title">
     <div className={styles.card}>
       <div className={`${styles.photo} relative`}>
-        <Image src="/garden.jpg" alt={bg ? "Озеленяване и грижа за градината" : "Landscaping and garden care"} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+        <LandscapingVideo locale={locale} />
       </div>
       <div className={styles.panel}>
         <svg className={styles.icon} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M24 44V24M24 30C9 30 5 20 6 9c12 0 21 5 18 21Zm0-7C23 9 32 3 43 3c0 12-6 21-19 20ZM24 32 12 17m12 7L36 11" /></svg>
