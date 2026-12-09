@@ -6,6 +6,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { DiscountGiftPopup } from "@/components/DiscountGiftPopup";
+import { useWinterSeason } from "@/components/useWinterSeason";
+import winterStyles from "@/components/WinterHeader.module.css";
 import type { Locale, Messages } from "@/lib/i18n";
 
 const landscapingLinks = [
@@ -25,6 +27,7 @@ const navKeys = [{ href: "", key: "home" as const }, { href: "/about", key: "abo
 
 export function Navbar({ locale, nav }: { locale: Locale; nav: Messages["nav"] }) {
   const pathname = usePathname();
+  const winter = useWinterSeason();
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const servicesMenuRef = useRef<HTMLDivElement>(null);
@@ -51,10 +54,10 @@ export function Navbar({ locale, nav }: { locale: Locale; nav: Messages["nav"] }
 
   return <>
   {locale === "bg" && <DiscountGiftPopup />}
-  <header className="garden-header sticky top-0 z-50">
+  <header className={`garden-header sticky top-0 z-50${winter ? ` ${winterStyles.winter}` : ""}`}>
     <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 md:gap-4 md:px-6 md:py-4">
       <Link href={`/${locale}`} className="header-logo-link flex shrink-0 items-center gap-3 transition-opacity hover:opacity-90" onClick={() => setOpen(false)}>
-        <BrandLogo english={locale === "en"} />
+        <BrandLogo english={locale === "en"} winter={winter} />
       </Link>
 
       <nav className="hidden items-center gap-1 xl:flex" aria-label="Main">
