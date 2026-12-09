@@ -1,34 +1,60 @@
-/* Static, decorative snow and warm lights: no motion or extra header height. */
+/* Seasonal botanical framing. Keep the middle clear for the brand and navigation. */
+.winter {
+  background: linear-gradient(110deg, #173e30, #102f25 65%, #163b2e);
+}
+
 .winter > div:first-child {
   position: relative;
-  background-image:
-    radial-gradient(circle at 8% 22%, #ffffffa6 0 1px, transparent 1.8px),
-    radial-gradient(circle at 36% 65%, #ffffff59 0 1px, transparent 1.8px),
-    radial-gradient(circle at 67% 17%, #ffffff8c 0 1.4px, transparent 2px),
-    radial-gradient(circle at 90% 72%, #ffffff4d 0 1px, transparent 1.8px);
-  background-size: 190px 78px, 270px 90px, 310px 80px, 230px 94px;
+  isolation: isolate;
+  padding-top: 25px;
+  padding-bottom: 18px;
 }
 
 .winter > div:first-child::before,
 .winter > div:first-child::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  z-index: -1;
+  top: 0;
+  width: 160px;
+  height: 62px;
+  background: url("/winter-evergreen.svg") top left / contain no-repeat;
   pointer-events: none;
 }
 
 .winter > div:first-child::before {
-  top: 0;
-  height: 3px;
-  border-radius: 0 0 50% 35%;
-  background: linear-gradient(90deg, #f3f8f0c9, #f3f8f030 35%, #f3f8f094 75%, #f3f8f0c9);
+  left: 0;
+  /* Only foliage above the logo; the larger ornament is on the right. */
+  width: 135px;
+  background-size: 200px 77px;
+  height: 29px;
 }
 
 .winter > div:first-child::after {
-  bottom: 0;
-  height: 6px;
-  background-image:
-    radial-gradient(ellipse at 50% 40%, #ffe3a0 0 1.6px, #ffe3a026 2.6px, transparent 5px);
-  background-size: 42px 6px;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.winter > div:nth-child(2) {
+  border-top: 1px solid #cbb58480;
+}
+
+@media (max-width: 767px) {
+  .winter > div:first-child {
+    padding-top: 20px;
+    padding-bottom: 12px;
+  }
+
+  .winter > div:first-child::before {
+    width: 95px;
+    height: 19px;
+    background-size: 145px 56px;
+  }
+
+  .winter > div:first-child::after {
+    right: 0;
+    width: 120px;
+    height: 46px;
+    opacity: .6;
+  }
 }
