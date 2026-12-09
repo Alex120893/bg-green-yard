@@ -2,17 +2,13 @@
 .winter > div:first-of-type { position: relative; padding-top: 35px; padding-bottom: 20px; }
 /* No snowbank or white separator along the contact bar. */
 .winter > div:nth-of-type(2) { border-top: 0; }
-.garland { position: absolute; inset: 0 0 auto; height: 34px; display: flex; pointer-events: none; overflow: hidden; }
+.garland { position: absolute; inset: 0 0 auto; height: 58px; display: flex; pointer-events: none; overflow: hidden; mask-image: linear-gradient(#000 0 55%, transparent 100%); }
 .strand { flex: 1 0 180px; height: 34px; overflow: visible; }
-.lights, .alternateLights {
-  filter: drop-shadow(0 0 3px white) drop-shadow(0 0 8px #ffe697) drop-shadow(0 0 15px #ffd059);
-  animation: festive-blink 2.4s ease-in-out infinite;
+.lights {
+  filter: drop-shadow(0 0 3px white) drop-shadow(0 0 8px currentColor) drop-shadow(0 0 14px currentColor);
+  animation: color-twinkle 2s ease-in-out infinite;
 }
-.alternateLights { animation-delay: -1.2s; }
-@keyframes festive-blink {
-  0%, 35%, 100% { opacity: 1; }
-  50%, 85% { opacity: .12; }
-}
+@keyframes color-twinkle { 0%, 25%, 100% { opacity: 1; } 50%, 70% { opacity: .15; } }
 /* Raised snowy caps on the buttons, never a line through or below the lettering. */
 .winter nav[aria-label="Main"] > a,
 .winter nav[aria-label="Main"] > div > button {
@@ -40,4 +36,4 @@
   .winter > div:first-of-type { padding-top: 33px; padding-bottom: 15px; }
   .strand { flex-basis: 145px; }
 }
-@media (prefers-reduced-motion: reduce) { .lights, .alternateLights { animation: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lights { animation: none; opacity: 1; } }
