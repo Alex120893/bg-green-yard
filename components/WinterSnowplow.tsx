@@ -10,7 +10,7 @@ export function WinterSnowplow({ locale }: { locale: Locale }) {
   const [bannerDismissed, setBannerDismissed] = useState(false);
   return <span className={styles.plowTrack}>
     <span className={styles.clearedTrail} aria-hidden="true" />
-    <span className={styles.plowConvoy}>
+    <span className={styles.plowConvoy} data-banner-visible={!bannerDismissed}>
       {!bannerDismissed && <span className={styles.towedBanner}>
       <Link href={`/${locale}/contact`} className={styles.bannerLink}>
         <span>❄️ Професионално снегопочистване от BG GREEN YARD – бързо, надеждно и качествено!</span>
