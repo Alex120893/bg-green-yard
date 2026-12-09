@@ -28,6 +28,9 @@ export function WinterSnowplow({ locale }: { locale: Locale }) {
       <path d="M73 6h8v5h-8Z" fill="#ffbb53" />
       <path d="M74 5h6" stroke="#ffe7a9" strokeWidth="2" />
       <path d="M28 61a14 14 0 0 1 28 0m43 0a14 14 0 0 1 28 0" stroke="#152a28" strokeWidth="5" />
+      <rect x="24" y="36" width="72" height="22" rx="2" fill="#607d69" />
+      <text x="60" y="45" textAnchor="middle" fill="#f1f6e7" fontSize="9" fontWeight="900" fontFamily="Arial, sans-serif">BG GREEN</text>
+      <text x="60" y="55" textAnchor="middle" fill="#f1f6e7" fontSize="10" fontWeight="900" letterSpacing="2" fontFamily="Arial, sans-serif">YARD</text>
       {[42, 113].map(x => <g key={x}>
         <circle cx={x} cy="63" r="14" fill="#132023" stroke="#4b5b5c" strokeWidth="2" />
         <circle cx={x} cy="63" r="7" fill="#9aaeb0" />
@@ -43,9 +46,6 @@ export function WinterSnowplow({ locale }: { locale: Locale }) {
       <g className={styles.plowSnow} fill="#fff">
         <circle cx="175" cy="52" r="2" /><circle cx="168" cy="47" r="1.5" /><circle cx="177" cy="42" r="1.2" />
       </g>
-      <rect x="24" y="36" width="72" height="22" rx="2" fill="#607d69" />
-      <text x="60" y="45" textAnchor="middle" fill="#f1f6e7" fontSize="9" fontWeight="900" fontFamily="Arial, sans-serif">BG GREEN</text>
-      <text x="60" y="55" textAnchor="middle" fill="#f1f6e7" fontSize="10" fontWeight="900" letterSpacing="2" fontFamily="Arial, sans-serif">YARD</text>
     </svg>
     </span>
   </span>;

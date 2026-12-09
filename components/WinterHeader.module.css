@@ -160,3 +160,27 @@
 @media(max-width:767px) and (prefers-reduced-motion:reduce) { .plowConvoy { left: max(0px, calc(50% - 169px)); } }
 
 .plowConvoy .photoPlow { bottom: 0; }
+
+/* Keep the hit target fixed under the pointer while clicking. */
+.plowConvoy:has(.towedBanner:focus-visible) { animation: convoy-pass 27s linear infinite paused; left: 0; }
+.plowConvoy { z-index: 3; }
+@media(max-width:767px) { .plowConvoy:has(.towedBanner:focus-visible) { animation-duration: 22s; left: 0; } }
+
+/* Pennant cloth, not a rounded UI card; the right edge is tied to the SUV. */
+.towedBanner {
+  bottom: 12px; padding: 8px 18px 8px 24px; border: 0; border-radius: 0;
+  background: linear-gradient(100deg,#bfcbb5 0%,#eff1dd 12%,#d4dec5 32%,#f2f0d9 52%,#c6d3bb 76%,#edf0d9 94%,#a6b79d 100%);
+  color: #173d29;
+  clip-path: polygon(0 1%,20% 4%,43% 0,70% 5%,100% 2%,100% 98%,73% 95%,48% 100%,22% 96%,0 99%,5% 50%);
+  box-shadow: none; text-shadow: 0 1px #ffffff80;
+  animation: fabric-ripple 3s ease-in-out infinite alternate;
+}
+.towedBanner strong { color: #234d32; text-decoration: underline; text-underline-offset: 2px; }
+.towedBanner:hover { background: linear-gradient(100deg,#d4dec5,#fff7df,#d4dec5); }
+.towedBanner::before { content: ""; position: absolute; right: 4px; top: 5px; bottom: 5px; width: 1px; background: #718569; }
+.towedBanner::after { display: none; }
+.plowConvoy::before { content: ""; position: absolute; right: 101px; bottom: 27px; width: 30px; height: 1px; background: #abb895; transform: rotate(7deg); }
+.plowConvoy .photoPlow { bottom: 3px; overflow: visible; }
+@keyframes fabric-ripple { from { transform: perspective(550px) rotateY(-5deg) skewY(-1deg); } to { transform: perspective(550px) rotateY(4deg) skewY(1deg); } }
+@media(max-width:767px) { .towedBanner { padding: 6px 12px 6px 18px; bottom: 11px; } .plowConvoy::before { right: 78px; width: 23px; } }
+@media(prefers-reduced-motion:reduce) { .towedBanner { animation: none; } }
