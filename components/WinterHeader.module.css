@@ -185,3 +185,7 @@
 @keyframes neat-cloth { from { transform: skewY(-.25deg); } to { transform: skewY(.25deg); } }
 @media(max-width:767px) { .towedBanner { padding: 6px 10px; font-size: 10px; line-height: 1.4; } .towedBanner strong { font-size: 11px; } }
 @media(prefers-reduced-motion:reduce) { .towedBanner { animation: none; } }
+/* Reserve enough vertical space for the full copy, without clipping its first line. */
+.snowScene { height: 82px; }
+.plowConvoy { height: 81px; }
+@media(max-width:767px) { .snowScene { height: 86px; } .plowConvoy { height: 85px; } }
