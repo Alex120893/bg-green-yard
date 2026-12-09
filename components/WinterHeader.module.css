@@ -194,3 +194,6 @@
 }
 .bannerClose:hover { background: #416348; }
 .bannerClose:focus-visible { outline: 2px solid #ffe3a3; outline-offset: 2px; }
+
+.snowScene { z-index: 20; }
+.bannerClose { z-index: 2; }
