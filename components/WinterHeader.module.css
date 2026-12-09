@@ -106,3 +106,10 @@
 @keyframes plow-wheel-turn { to { transform: rotate(360deg); } }
 @keyframes plow-snow-push { from { opacity: 1; transform: translate(0, 3px); } to { opacity: 0; transform: translate(7px, -8px); } }
 @media(prefers-reduced-motion:reduce) { .plowWheel, .plowSnow { animation: none; } .plowSnow { display: none; } }
+
+/* Tyres and blade sink slightly into the bank instead of floating above it. */
+.photoPlow { bottom: -8px; z-index: 2; }
+.clearedTrail { position: absolute; left: 0; bottom: 1px; height: 7px; width: 0; background: linear-gradient(#9dafb2,#c3d3d6); border-top: 2px solid #f8fdff; animation: clear-track 18s linear infinite; }
+@keyframes clear-track { from { width: 0; } to { width: 100%; } }
+@media(max-width:767px) { .photoPlow { bottom: -6px; } .clearedTrail { animation-duration: 12s; height: 5px; } }
+@media(prefers-reduced-motion:reduce) { .clearedTrail { animation: none; width: 45%; } }
