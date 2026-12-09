@@ -37,3 +37,15 @@
   .strand { flex-basis: 145px; }
 }
 @media (prefers-reduced-motion: reduce) { .lights { animation: none; opacity: 1; } }
+
+/* Dedicated scene below controls, so every viewport keeps fully usable navigation. */
+.snowScene { position: relative; height: 58px; pointer-events: none; }
+.snowScene::after { content: ""; position: absolute; inset: auto 0 -1px; height: 19px; background: url("/winter-soft-bank.svg") center / 100% 100% no-repeat; }
+.sceneFigures { position: relative; width: min(100%, 1280px); height: 100%; margin: auto; }
+.tree { position: absolute; left: 37%; bottom: 5px; width: 40px; height: 55px; }
+.snowWorker { position: absolute; left: calc(37% + 52px); bottom: 4px; width: 76px; height: 57px; }
+@media (max-width: 767px) {
+  .snowScene { height: 51px; }
+  .tree { left: calc(50% - 61px); width: 35px; height: 48px; }
+  .snowWorker { left: calc(50% - 9px); width: 68px; height: 50px; }
+}
