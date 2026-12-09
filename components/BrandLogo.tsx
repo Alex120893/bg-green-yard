@@ -1,5 +1,3 @@
-import styles from "@/components/WinterHeader.module.css";
-
 export function BrandLogo({ english = false, winter = false }: { english?: boolean; winter?: boolean }) {
   return (
     <span className="brand-logo">
@@ -8,17 +6,19 @@ export function BrandLogo({ english = false, winter = false }: { english?: boole
         <path d="M26 54C7 49 4 35 5 24 22 28 30 39 26 54Z" fill="#78b92c" />
         <path d="M29 61C30 44 40 29 53 16M28 59 13 36" stroke="#c4df73" strokeWidth="1.6" strokeLinecap="round" />
         {winter && <g data-winter-hat="true">
-          <g transform="translate(44, -9) rotate(25, 13, 17)">
-            <path d="M3 15C3 3 23 3 23 15Z" fill="#d63629" />
-            <path d="M5 11.5H21" stroke="#fff" strokeWidth="1.6" strokeDasharray="2 2" />
-            <rect x="1" y="14" width="24" height="6" rx="3" fill="white" />
-            <circle cx="13" cy="4" r="4" fill="white" />
+          <g transform="translate(45, -9) rotate(22, 12, 17)">
+            <path d="M1 17C1 7 5 1 12 1C20 0 27 5 27 13L22 13C22 8 18 6 17 9L22 17Z" fill="#be293b" />
+            <path d="M4 14C4 7 7 3 12 3C9 7 10 11 11 15Z" fill="#e6535d" />
+            <path d="M3 16 21 16" stroke="#d9e2df" strokeWidth="7" strokeLinecap="round" />
+            <path d="M3 14 21 14" stroke="#fffaf1" strokeWidth="5" strokeLinecap="round" />
+            <circle cx="26" cy="14" r="4.5" fill="#fffaf1" />
+            <circle cx="25" cy="13" r="2.5" fill="white" />
           </g>
           <path d="M5 24C13 25 20 29 23 35C17 32 11 31 5 28Z" fill="white" />
         </g>}
       </svg>
       <span>
-        <span className={`brand-logo-name${winter ? ` ${styles.frostedName}` : ""}`} data-snow-text={winter ? "BG GREEN YARD" : undefined}>BG GREEN <span>YARD</span></span>
+        <span className="brand-logo-name">BG GREEN <span>YARD</span></span>
         <span className="brand-logo-tagline">{english ? "LANDSCAPING · MAINTENANCE · GARDEN SOLUTIONS" : "ОЗЕЛЕНЯВАНЕ · ПОДДРЪЖКА · ГРАДИНСКИ РЕШЕНИЯ"}</span>
       </span>
     </span>
