@@ -12,7 +12,6 @@ export function WinterSnowplow() {
       <path d="M22 38h76v19H22Z" fill="#304b43" />
       <path d="M62 35v23m38-22 8 21" stroke="#172d2a" strokeWidth="1.5" />
       <path d="M69 40h9" stroke="#c2d1c9" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="17" cy="43" r="12" fill="#152426" stroke="#4e6261" strokeWidth="3" />
       <path d="M13 57h132v7H13Z" fill="#142526" />
       <path d="M119 39h16v8h-14Z" fill="#ffefb5" />
       <path d="m137 40 22-5v17l-21-6" fill="#fff2b8" opacity=".13" />
@@ -37,7 +36,7 @@ export function WinterSnowplow() {
       <g className={styles.plowSnow} fill="#fff">
         <circle cx="175" cy="52" r="2" /><circle cx="168" cy="47" r="1.5" /><circle cx="177" cy="42" r="1.2" />
       </g>
-      <text x="30" y="49" fill="#dce7d0" fontSize="5" fontWeight="700">BG GREEN YARD</text>
+      <text x="24" y="49" fill="#f0f8da" fontSize="6.5" fontWeight="800" fontFamily="Arial, sans-serif">BG GREEN YARD</text>
     </svg>
   </span>;
 }
