@@ -2,17 +2,13 @@
 .winter > div:first-of-type { position: relative; padding-top: 35px; padding-bottom: 20px; }
 /* No snowbank or white separator along the contact bar. */
 .winter > div:nth-of-type(2) { border-top: 0; }
-.garland { position: absolute; inset: 0 0 auto; height: 34px; display: flex; pointer-events: none; overflow: hidden; }
+.garland { position: absolute; inset: 0 0 auto; height: 58px; display: flex; pointer-events: none; overflow: hidden; mask-image: linear-gradient(#000 0 55%, transparent 100%); }
 .strand { flex: 1 0 180px; height: 34px; overflow: visible; }
-.lights, .alternateLights {
-  filter: drop-shadow(0 0 3px white) drop-shadow(0 0 8px #ffe697) drop-shadow(0 0 15px #ffd059);
-  animation: festive-blink 2.4s ease-in-out infinite;
+.lights {
+  filter: drop-shadow(0 0 3px white) drop-shadow(0 0 8px currentColor) drop-shadow(0 0 14px currentColor);
+  animation: color-twinkle 2s ease-in-out infinite;
 }
-.alternateLights { animation-delay: -1.2s; }
-@keyframes festive-blink {
-  0%, 35%, 100% { opacity: 1; }
-  50%, 85% { opacity: .12; }
-}
+@keyframes color-twinkle { 0%, 25%, 100% { opacity: 1; } 50%, 70% { opacity: .15; } }
 /* Raised snowy caps on the buttons, never a line through or below the lettering. */
 .winter nav[aria-label="Main"] > a,
 .winter nav[aria-label="Main"] > div > button {
@@ -23,7 +19,7 @@
 }
 .winter nav[aria-label="Main"] > a::before,
 .winter nav[aria-label="Main"] > div > button::before,
-.winter #mobile-nav a::before {
+.winter :global(#mobile-nav) a::before {
   content: "";
   position: absolute;
   pointer-events: none;
@@ -34,10 +30,22 @@
   background: url("/winter-menu-cap.svg") center / 100% 100% no-repeat;
   filter: drop-shadow(0 1px 1px #071e2380);
 }
-.winter #mobile-nav a { position: relative; margin-top: 7px; }
-.winter #mobile-nav a::before { right: auto; width: 76px; height: 9px; top: -2px; }
+.winter :global(#mobile-nav) a { position: relative; margin-top: 7px; }
+.winter :global(#mobile-nav) a::before { right: auto; width: 76px; height: 9px; top: -2px; }
 @media (max-width: 767px) {
   .winter > div:first-of-type { padding-top: 33px; padding-bottom: 15px; }
   .strand { flex-basis: 145px; }
 }
-@media (prefers-reduced-motion: reduce) { .lights, .alternateLights { animation: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lights { animation: none; opacity: 1; } }
+
+/* Dedicated scene below controls, so every viewport keeps fully usable navigation. */
+.snowScene { position: relative; height: 58px; pointer-events: none; }
+.snowScene::after { content: ""; position: absolute; inset: auto 0 -1px; height: 19px; background: url("/winter-soft-bank.svg") center / 100% 100% no-repeat; }
+.sceneFigures { position: relative; width: min(100%, 1280px); height: 100%; margin: auto; }
+.tree { position: absolute; left: 37%; bottom: 5px; width: 40px; height: 55px; }
+.snowWorker { position: absolute; left: calc(37% + 52px); bottom: 4px; width: 76px; height: 57px; }
+@media (max-width: 767px) {
+  .snowScene { height: 51px; }
+  .tree { left: calc(50% - 61px); width: 35px; height: 48px; }
+  .snowWorker { left: calc(50% - 9px); width: 68px; height: 50px; }
+}
