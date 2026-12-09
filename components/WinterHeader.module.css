@@ -1,48 +1,20 @@
-/* One full-width seasonal frame for both languages and all viewport sizes. */
-.winter {
-  position: sticky;
-  isolation: isolate;
-  background: linear-gradient(110deg, #1b462a, #10351f);
-}
-.winter::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 100%;
-  max-height: 118px;
-  background: url("/winter-frame-transparent.png") center / 100% 100% no-repeat;
-  pointer-events: none;
-  z-index: -1;
-}
-.winter > div:first-child {
-  position: relative;
-  min-height: 118px;
-  padding-top: 24px;
-  padding-bottom: 24px;
-}
-.tree {
-  position: absolute;
-  left: 38%;
-  bottom: 8px;
-  width: 42px;
-  height: 62px;
-  pointer-events: none;
-}
-.lights {
-  filter: drop-shadow(0 0 3px #ffe3a0);
-  animation: winter-glow 3s ease-in-out infinite alternate;
-}
+.winter { isolation: isolate; background: linear-gradient(#173e29, #1f5136 50%, #173d28); }
+.winter > div:first-of-type { position: relative; min-height: 116px; padding-top: 26px; padding-bottom: 24px; }
+.scenery { position: absolute; inset: 0 0 auto; height: 116px; z-index: -1; pointer-events: none; background-image: radial-gradient(#ffffff40 1.2px, transparent 1.2px), radial-gradient(#d8f3ff30 1px, transparent 1px); background-size: 38px 38px, 61px 61px; background-position: 0 0, 19px 27px; }
+.topSnow { position: absolute; top: 0; width: 100%; height: 28px; }
+.bottomSnow { position: absolute; bottom: -1px; width: 100%; height: 14px; }
+.branch { position: absolute; top: 0; left: 0; width: 176px; height: 96px; opacity: .9; }
+.rightBranch { left: auto; right: 0; transform: scaleX(-1); }
+.winter [aria-label="BG / EN"]::before { content: ""; pointer-events: none; position: absolute; top: -7px; left: 4px; right: 4px; height: 10px; background: white; border-radius: 75% 65% 45% 55%; transform: rotate(-3deg); }
+.winter > div:nth-of-type(2) { background: #eef4f7; }
+.tree { position: absolute; left: 38%; bottom: 13px; width: 48px; height: 64px; pointer-events: none; }
+.lights { filter: drop-shadow(0 0 3px #ffe3a0); animation: winter-glow 3s ease-in-out infinite alternate; }
 @keyframes winter-glow { from { opacity: .65; } to { opacity: 1; } }
-@media (min-width: 768px) and (max-width: 1279px) {
-  .tree { left: 60%; }
-}
+@media (min-width: 768px) and (max-width: 1279px) { .tree { left: 60%; } }
 @media (max-width: 767px) {
-  .winter > div:first-child {
-    min-height: 116px;
-    padding-top: 22px;
-    padding-bottom: 42px;
-  }
-  .winter::before { max-height: 116px; background-size: auto 116px; }
-  .tree { left: auto; right: 28px; width: 28px; height: 40px; bottom: 3px; }
+  .winter > div:first-of-type { min-height: 116px; padding-top: 24px; padding-bottom: 42px; }
+  .branch { width: 65px; height: 44px; opacity: .65; }
+  .tree { left: auto; right: 27px; width: 28px; height: 40px; bottom: 3px; }
+  .topSnow { height: 21px; }
 }
 @media (prefers-reduced-motion: reduce) { .lights { animation: none; } }
