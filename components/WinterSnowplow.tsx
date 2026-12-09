@@ -1,10 +1,17 @@
+import Link from "next/link";
+import type { Locale } from "@/lib/i18n";
 import styles from "@/components/WinterHeader.module.css";
 
 /** Transparent illustrated SUV; no photograph or rectangular background. */
-export function WinterSnowplow() {
-  return <span className={styles.plowTrack} aria-hidden="true">
-    <span className={styles.clearedTrail} />
-    <svg className={styles.photoPlow} viewBox="0 0 180 82" fill="none" focusable="false">
+export function WinterSnowplow({ locale }: { locale: Locale }) {
+  return <span className={styles.plowTrack}>
+    <span className={styles.clearedTrail} aria-hidden="true" />
+    <span className={styles.plowConvoy}>
+      <Link href={`/${locale}/contact`} className={styles.towedBanner}>
+        <span>❄️ Професионално снегопочистване от BG GREEN YARD – бързо, надеждно и качествено!</span>
+        <strong>📞 Свържете се с нас!</strong>
+      </Link>
+    <svg className={styles.photoPlow} viewBox="0 0 180 82" fill="none" focusable="false" aria-hidden="true">
       <ellipse cx="86" cy="73" rx="78" ry="4" fill="#dcebef" opacity=".6" />
       <path d="M15 58V18q0-7 7-7h66l14 22h26q9 0 10 9v18H15Z" fill="#263a3c" stroke="#77928b" strokeWidth="1.5" />
       <path d="M24 16h32v17H24Zm38 0h23l11 17H62Z" fill="#9cc6d0" />
@@ -36,9 +43,10 @@ export function WinterSnowplow() {
       <g className={styles.plowSnow} fill="#fff">
         <circle cx="175" cy="52" r="2" /><circle cx="168" cy="47" r="1.5" /><circle cx="177" cy="42" r="1.2" />
       </g>
-      <rect x="24" y="36" width="72" height="22" rx="2" fill="#f5f7e9" />
-      <text x="60" y="45" textAnchor="middle" fill="#183d29" fontSize="9" fontWeight="900" fontFamily="Arial, sans-serif">BG GREEN</text>
-      <text x="60" y="55" textAnchor="middle" fill="#183d29" fontSize="10" fontWeight="900" letterSpacing="2" fontFamily="Arial, sans-serif">YARD</text>
+      <rect x="24" y="36" width="72" height="22" rx="2" fill="#607d69" />
+      <text x="60" y="45" textAnchor="middle" fill="#f1f6e7" fontSize="9" fontWeight="900" fontFamily="Arial, sans-serif">BG GREEN</text>
+      <text x="60" y="55" textAnchor="middle" fill="#f1f6e7" fontSize="10" fontWeight="900" letterSpacing="2" fontFamily="Arial, sans-serif">YARD</text>
     </svg>
+    </span>
   </span>;
 }

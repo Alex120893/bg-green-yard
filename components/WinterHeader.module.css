@@ -121,3 +121,40 @@
 /* Center the brim on D; anchor to its cap-height rather than the whole word. */
 .letterHat { width: 25px; height: 20px; left: -1px; top: -7px; transform: none; }
 @media (max-width: 767px) { .letterHat { width: 22px; height: 18px; left: -1px; top: -6px; } }
+
+/* A readable, actionable flag follows behind the vehicle. */
+.snowScene { height: 65px; }
+.plowTrack { top: 0; }
+.plowConvoy {
+  position: absolute; left: 0; bottom: 0; width: 446px; height: 64px;
+  animation: convoy-pass 27s linear infinite;
+}
+.photoPlow { animation: none; left: auto; right: 0; bottom: -8px; }
+.towedBanner {
+  position: absolute; left: 0; bottom: 7px; width: 316px; min-height: 52px;
+  padding: 6px 12px; border: 1px solid #95b68a; border-radius: 4px 12px 8px 4px;
+  background: linear-gradient(100deg, #244e37, #346345 60%, #244e37);
+  box-shadow: inset 7px 0 12px #102c2533, 0 2px 4px #08291a33;
+  color: #f3f6e6; font-size: 11px; line-height: 1.4; pointer-events: auto;
+  transform-origin: right center; animation: flag-wave 3s ease-in-out infinite alternate;
+}
+.towedBanner::after { content: ""; position: absolute; right: -23px; top: 65%; width: 22px; height: 1px; background: #b7bba0; }
+.towedBanner strong { display: block; margin-top: 3px; color: #ffe5a5; }
+.towedBanner:hover { background: #365f42; text-decoration: underline; }
+.winter .towedBanner:focus-visible { outline: 3px solid #ffe5a5; outline-offset: 2px; }
+.plowConvoy:has(.towedBanner:hover), .plowConvoy:focus-within { animation-play-state: paused; }
+/* Keyboard users always get a stationary, fully visible link. */
+.plowConvoy:focus-within { animation: none; left: max(0px, calc(50% - 223px)); }
+@keyframes convoy-pass { from { transform: translateX(-450px); } to { transform: translateX(calc(100vw + 5px)); } }
+@keyframes flag-wave { from { transform: skewY(-.7deg); } to { transform: skewY(.7deg); } }
+@media(max-width:767px) {
+  .snowScene { height: 76px; }
+  .plowConvoy { width: 337px; height: 75px; animation-duration: 22s; }
+  .towedBanner { width: 237px; font-size: 10px; padding: 5px 9px; bottom: 6px; }
+  .plowConvoy:focus-within { left: max(0px, calc(50% - 169px)); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .plowConvoy { animation: none; left: max(0px, calc(50% - 223px)); }
+  .towedBanner { animation: none; }
+}
+@media(max-width:767px) and (prefers-reduced-motion:reduce) { .plowConvoy { left: max(0px, calc(50% - 169px)); } }
