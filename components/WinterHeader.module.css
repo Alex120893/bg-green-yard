@@ -25,13 +25,13 @@
   pointer-events: none;
   left: 3px;
   right: 3px;
-  top: -5px;
+  top: -1px;
   height: 12px;
   background: url("/winter-menu-cap.svg") center / 100% 100% no-repeat;
   filter: drop-shadow(0 1px 1px #071e2380);
 }
 .winter :global(#mobile-nav) a { position: relative; margin-top: 7px; }
-.winter :global(#mobile-nav) a::before { right: auto; width: 76px; height: 9px; top: -2px; }
+.winter :global(#mobile-nav) a::before { right: auto; width: 76px; height: 9px; top: 1px; }
 @media (max-width: 767px) {
   .winter > div:first-of-type { padding-top: 33px; padding-bottom: 15px; }
   .strand { flex-basis: 145px; }
@@ -48,4 +48,15 @@
   .snowScene { height: 51px; }
   .tree { left: calc(50% - 61px); width: 35px; height: 48px; }
   .snowWorker { left: calc(50% - 9px); width: 68px; height: 50px; }
+}
+
+.shovelingArms { transform-origin: 40px 32px; animation: shovel-arms 3.2s ease-in-out infinite; }
+.shovelingTool { transform-origin: 70px 39px; animation: shovel-tool 3.2s ease-in-out infinite; }
+.snowSpray { animation: shovel-spray 3.2s ease-out infinite; }
+@keyframes shovel-arms { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
+@keyframes shovel-tool { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-18deg) translateY(-2px); } }
+@keyframes shovel-spray { 0%, 40%, 85%, 100% { opacity: 0; transform: translate(0, 0); } 55% { opacity: 1; transform: translate(2px, -7px); } 80% { opacity: 0; transform: translate(8px, -12px); } }
+@media (prefers-reduced-motion: reduce) {
+  .shovelingArms, .shovelingTool, .snowSpray { animation: none; }
+  .snowSpray { display: none; }
 }
