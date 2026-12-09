@@ -3,14 +3,16 @@ import styles from "@/components/WinterHeader.module.css";
 /** Transparent illustrated SUV; no photograph or rectangular background. */
 export function WinterSnowplow() {
   return <span className={styles.plowTrack} aria-hidden="true">
+    <span className={styles.clearedTrail} />
     <svg className={styles.photoPlow} viewBox="0 0 180 82" fill="none" focusable="false">
       <ellipse cx="86" cy="73" rx="78" ry="4" fill="#dcebef" opacity=".6" />
-      <path d="M14 55V32q0-5 6-5h12l9-16h49l17 20 24 5q8 1 9 10v14H14Z" fill="#263a3c" stroke="#77928b" strokeWidth="1.5" />
-      <path d="M40 16h20v17H30Zm25 0h21l15 17H65Z" fill="#9cc6d0" />
+      <path d="M16 56V28q0-5 6-5h12l5-15h48l14 23 26 3q9 1 10 9v17H16Z" fill="#263a3c" stroke="#77928b" strokeWidth="1.5" />
+      <path d="M42 13h17v20H36Zm22 0h20l12 20H64Z" fill="#9cc6d0" />
       <path d="m44 18-9 12h10l10-12m16 0-3 12h11l7-12" fill="#d8edf0" opacity=".65" />
       <path d="M22 38h76v19H22Z" fill="#304b43" />
       <path d="M62 35v23m38-22 8 21" stroke="#172d2a" strokeWidth="1.5" />
       <path d="M69 40h9" stroke="#c2d1c9" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="17" cy="43" r="12" fill="#152426" stroke="#4e6261" strokeWidth="3" />
       <path d="M13 57h132v7H13Z" fill="#142526" />
       <path d="M119 39h16v8h-14Z" fill="#ffefb5" />
       <path d="m137 40 22-5v17l-21-6" fill="#fff2b8" opacity=".13" />
@@ -31,7 +33,7 @@ export function WinterSnowplow() {
       <path d="m153 39 19-5 4 34-21 5q-7-16-2-34Z" fill="#db8b32" stroke="#ffda86" strokeWidth="2" />
       <path d="m157 40 3 26m6-28 4 26" stroke="#f4bd5b" strokeWidth="2" />
       <path d="m155 71 22-5" stroke="#6a7470" strokeWidth="3" />
-      <path d="M166 70q3-11 8-9 3-11 6-4l4 14Z" fill="#f6fcff" />
+      <path d="M161 76q-1-10 7-12-1-10 6-10 1-10 8-6 6 4 7 28Z" fill="#f6fcff" />
       <g className={styles.plowSnow} fill="#fff">
         <circle cx="175" cy="52" r="2" /><circle cx="168" cy="47" r="1.5" /><circle cx="177" cy="42" r="1.2" />
       </g>
