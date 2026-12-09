@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
 import { VideoHero } from "@/components/VideoHero";
 import { GardenLighting } from "@/components/GardenLighting";
+import { HomeLandscaping } from "@/components/HomeLandscaping";
 import { GardenIrrigation } from "@/components/GardenIrrigation";
 import { WinterMaintenance } from "@/components/WinterMaintenance";
 import type { Locale } from "@/lib/i18n";
@@ -171,6 +172,7 @@ export default async function HomePage({
       <WinterMaintenance locale={locale} />
       <GardenLighting locale={locale} />
       <GardenIrrigation locale={locale} />
+      <HomeLandscaping locale={locale} />
       {locale === "bg" && <HomeCalculatorCta />}
 
       {/* ── Features / Why Us ── */}
