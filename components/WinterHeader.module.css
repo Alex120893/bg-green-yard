@@ -1,32 +1,43 @@
 .winter { isolation: isolate; }
-.winter > div:first-of-type { position: relative; padding-top: 34px; padding-bottom: 27px; }
-/* One continuous snowbank, no repeated tiles or snow bars on the lettering. */
-.winter > div:first-of-type::after {
-  content: ""; position: absolute; left: calc((100% - 100vw) / 2);
-  bottom: -2px; width: 100vw; height: 24px; pointer-events: none;
-  background: url("/winter-soft-bank.svg") center bottom / 100% 100% no-repeat;
-}
+.winter > div:first-of-type { position: relative; padding-top: 35px; padding-bottom: 20px; }
+/* No snowbank or white separator along the contact bar. */
+.winter > div:nth-of-type(2) { border-top: 0; }
 .garland { position: absolute; inset: 0 0 auto; height: 34px; display: flex; pointer-events: none; overflow: hidden; }
 .strand { flex: 1 0 180px; height: 34px; overflow: visible; }
-.lights, .alternateLights { filter: drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 10px #ffe697) drop-shadow(0 0 18px #ffd059); animation: warm-twinkle 3.6s ease-in-out infinite alternate; }
-.alternateLights { animation-delay: -1.8s; }
-@keyframes warm-twinkle { from { opacity: .85; } to { opacity: 1; } }
+.lights, .alternateLights {
+  filter: drop-shadow(0 0 3px white) drop-shadow(0 0 8px #ffe697) drop-shadow(0 0 15px #ffd059);
+  animation: festive-blink 2.4s ease-in-out infinite;
+}
+.alternateLights { animation-delay: -1.2s; }
+@keyframes festive-blink {
+  0%, 35%, 100% { opacity: 1; }
+  50%, 85% { opacity: .12; }
+}
+/* Raised snowy caps on the buttons, never a line through or below the lettering. */
+.winter nav[aria-label="Main"] > a,
+.winter nav[aria-label="Main"] > div > button {
+  position: relative;
+  margin: 0 2px;
+  border-radius: 8px;
+  background: linear-gradient(#ffffff0e, #ffffff03);
+}
+.winter nav[aria-label="Main"] > a::before,
+.winter nav[aria-label="Main"] > div > button::before,
+.winter #mobile-nav a::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: 3px;
+  right: 3px;
+  top: -5px;
+  height: 12px;
+  background: url("/winter-menu-cap.svg") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px #071e2380);
+}
+.winter #mobile-nav a { position: relative; margin-top: 7px; }
+.winter #mobile-nav a::before { right: auto; width: 76px; height: 9px; top: -2px; }
 @media (max-width: 767px) {
-  .winter > div:first-of-type { padding-top: 33px; padding-bottom: 24px; }
-  .winter > div:first-of-type::after { height: 18px; }
+  .winter > div:first-of-type { padding-top: 33px; padding-bottom: 15px; }
   .strand { flex-basis: 145px; }
 }
-@media (prefers-reduced-motion: reduce) { .lights, .alternateLights { animation: none; } }
-
-/* Snow only below the link text. Keep the original active-link marker. */
-.winter nav[aria-label="Main"] > a,
-.winter nav[aria-label="Main"] > div > button,
-.winter #mobile-nav a {
-  background-image: url("/winter-text-snow.svg");
-  background-position: center calc(100% - 5px);
-  background-size: calc(100% - 18px) 6px;
-  background-repeat: no-repeat;
-}
-.winter #mobile-nav a { background-size: 64px 5px; background-position: 12px calc(100% - 3px); }
-/* Hide the contact-row seam behind the continuous white bank. */
-.winter > div:nth-of-type(2) { border-top-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .lights, .alternateLights { animation: none; opacity: 1; } }
