@@ -6,8 +6,8 @@ export function WinterSnowplow() {
     <span className={styles.clearedTrail} />
     <svg className={styles.photoPlow} viewBox="0 0 180 82" fill="none" focusable="false">
       <ellipse cx="86" cy="73" rx="78" ry="4" fill="#dcebef" opacity=".6" />
-      <path d="M16 56V28q0-5 6-5h12l5-15h48l14 23 26 3q9 1 10 9v17H16Z" fill="#263a3c" stroke="#77928b" strokeWidth="1.5" />
-      <path d="M42 13h17v20H36Zm22 0h20l12 20H64Z" fill="#9cc6d0" />
+      <path d="M15 58V18q0-7 7-7h66l14 22h26q9 0 10 9v18H15Z" fill="#263a3c" stroke="#77928b" strokeWidth="1.5" />
+      <path d="M24 16h32v17H24Zm38 0h23l11 17H62Z" fill="#9cc6d0" />
       <path d="m44 18-9 12h10l10-12m16 0-3 12h11l7-12" fill="#d8edf0" opacity=".65" />
       <path d="M22 38h76v19H22Z" fill="#304b43" />
       <path d="M62 35v23m38-22 8 21" stroke="#172d2a" strokeWidth="1.5" />
@@ -17,14 +17,14 @@ export function WinterSnowplow() {
       <path d="M119 39h16v8h-14Z" fill="#ffefb5" />
       <path d="m137 40 22-5v17l-21-6" fill="#fff2b8" opacity=".13" />
       <path d="M13 38h5v9h-5" fill="#df5d48" />
-      <path d="M45 10h43" stroke="#0d2423" strokeWidth="3" />
-      <path d="M45 9h40" stroke="#f4faf8" strokeWidth="3" strokeLinecap="round" />
+      <path d="M24 10h64" stroke="#0d2423" strokeWidth="3" />
+      <path d="M25 9h60" stroke="#f4faf8" strokeWidth="3" strokeLinecap="round" />
       <path d="M73 6h8v5h-8Z" fill="#ffbb53" />
       <path d="M74 5h6" stroke="#ffe7a9" strokeWidth="2" />
       <path d="M28 61a14 14 0 0 1 28 0m43 0a14 14 0 0 1 28 0" stroke="#152a28" strokeWidth="5" />
       {[42, 113].map(x => <g key={x}>
-        <circle cx={x} cy="63" r="12" fill="#132023" stroke="#4b5b5c" strokeWidth="2" />
-        <circle cx={x} cy="63" r="6" fill="#9aaeb0" />
+        <circle cx={x} cy="63" r="14" fill="#132023" stroke="#4b5b5c" strokeWidth="2" />
+        <circle cx={x} cy="63" r="7" fill="#9aaeb0" />
         <g className={styles.plowWheel} style={{ transformOrigin: `${x}px 63px` }} stroke="#34494b" strokeWidth="1.8">
           <path d={`M${x - 5} 63h10m-5-5v10m-4-9 8 8m-8 0 8-8`} />
         </g>

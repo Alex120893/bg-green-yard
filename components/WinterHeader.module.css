@@ -113,3 +113,7 @@
 @keyframes clear-track { from { width: 0; } to { width: 100%; } }
 @media(max-width:767px) { .photoPlow { bottom: -6px; } .clearedTrail { animation-duration: 12s; height: 5px; } }
 @media(prefers-reduced-motion:reduce) { .clearedTrail { animation: none; width: 45%; } }
+
+/* Seat the white brim over the top of D, rather than floating above it. */
+.letterHat { top: -10px; left: -4px; transform: rotate(-4deg); }
+@media (max-width: 767px) { .letterHat { top: -8px; left: -3px; } }
