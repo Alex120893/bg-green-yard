@@ -117,3 +117,7 @@
 /* Seat the white brim over the top of D, rather than floating above it. */
 .letterHat { top: -10px; left: -4px; transform: rotate(-4deg); }
 @media (max-width: 767px) { .letterHat { top: -8px; left: -3px; } }
+
+/* Center the brim on D; anchor to its cap-height rather than the whole word. */
+.letterHat { width: 25px; height: 20px; left: -1px; top: -7px; transform: none; }
+@media (max-width: 767px) { .letterHat { width: 22px; height: 18px; left: -1px; top: -6px; } }
