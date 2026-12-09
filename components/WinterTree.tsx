@@ -8,6 +8,16 @@ export function WinterTree() {
       <path d="M32 12 15 36h8L10 54h9L4 75c18 5 38 5 56 0L45 54h9L41 36h8Z" fill="#37754c" />
       <path d="M32 12 15 36h8L10 54h9L4 75c9 2 18 3 28 3Z" fill="#4d8b5b" />
       <path d="m26 21 6-9 7 10-7-3ZM17 34l-2 2h8l-4 6 13-4 13 2-4-4h8l-3-4c-9 4-19 5-29 2ZM13 51l-3 3h9l-4 6 17-5 17 4-4-5h9l-3-4c-13 4-26 5-38 1ZM8 70l-4 5c18 5 38 5 56 0l-4-6c-16 5-32 5-48 1Z" fill="#eff6ed" />
+      <g strokeLinecap="round">
+        {Array.from({ length: 12 }, (_, row) => {
+          const y = 24 + row * 4;
+          const spread = 6 + row * 1.5;
+          return <g key={row}>
+            <path d={`M32 ${y - 4}q-${spread / 2} 7 -${spread} 7M32 ${y - 4}q${spread / 2} 7 ${spread} 7`} stroke={row % 2 ? "#24593f" : "#72a785"} strokeWidth="1.3" />
+            {row % 3 === 0 && <path d={`M${32 - spread} ${y + 2}q${spread} 3 ${spread * 2} 0`} stroke="#f7fcfb" strokeWidth="2" />}
+          </g>;
+        })}
+      </g>
       <path d="M24 30c5 6 13 8 20 8M19 47c7 8 19 12 29 12M13 65c10 9 22 11 38 7" stroke="#dec27d" strokeWidth="1.4" strokeLinecap="round" />
       <g className={styles.lights} fill="#ffe8a2" stroke="#fff4ce" strokeWidth=".7">
         <circle cx="25" cy="31" r="1.9" /><circle cx="34" cy="36" r="1.9" /><circle cx="43" cy="38" r="1.9" />
