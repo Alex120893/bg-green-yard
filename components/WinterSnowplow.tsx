@@ -36,7 +36,9 @@ export function WinterSnowplow() {
       <g className={styles.plowSnow} fill="#fff">
         <circle cx="175" cy="52" r="2" /><circle cx="168" cy="47" r="1.5" /><circle cx="177" cy="42" r="1.2" />
       </g>
-      <text x="24" y="49" fill="#f0f8da" fontSize="6.5" fontWeight="800" fontFamily="Arial, sans-serif">BG GREEN YARD</text>
+      <rect x="24" y="36" width="72" height="22" rx="2" fill="#f5f7e9" />
+      <text x="60" y="45" textAnchor="middle" fill="#183d29" fontSize="9" fontWeight="900" fontFamily="Arial, sans-serif">BG GREEN</text>
+      <text x="60" y="55" textAnchor="middle" fill="#183d29" fontSize="10" fontWeight="900" letterSpacing="2" fontFamily="Arial, sans-serif">YARD</text>
     </svg>
   </span>;
 }
