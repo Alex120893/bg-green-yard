@@ -101,3 +101,8 @@
 @media(max-width:767px) { .photoPlow { width: 86px; height: 42px; animation-duration: 12s; } .plowPhoto { width: 72px; height: 42px; } .plowBlade { width: 25px; height: 28px; } }
 @media(prefers-reduced-motion:reduce) { .photoPlow { animation: none; left: calc(50% - 20px); } }
 .plowTrack { top: -35px; }
+.plowWheel { animation: plow-wheel-turn .8s linear infinite; }
+.plowSnow { animation: plow-snow-push .7s ease-out infinite; }
+@keyframes plow-wheel-turn { to { transform: rotate(360deg); } }
+@keyframes plow-snow-push { from { opacity: 1; transform: translate(0, 3px); } to { opacity: 0; transform: translate(7px, -8px); } }
+@media(prefers-reduced-motion:reduce) { .plowWheel, .plowSnow { animation: none; } .plowSnow { display: none; } }
