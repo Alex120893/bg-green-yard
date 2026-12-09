@@ -215,3 +215,15 @@
 .flagSnowflake { position: absolute; right: 12px; top: 8px; width: 62px; height: 62px; color: #bdeaf1; opacity: .19; pointer-events: none; }
 .bannerLink { position: relative; z-index: 1; }
 @media(max-width:767px) { .flagSnowflake { width: 46px; height: 46px; right: 8px; top: 12px; } }
+
+/* Travelling deformation: each narrow strip carries the cloth AND its printed text. */
+.towedBanner { height: 76px; padding: 0; background: none; box-shadow: none; clip-path: none; animation: none; transform: none; }
+.towedBanner::before, .towedBanner::after { display: none; }
+.clothSurface { position: absolute; inset: 0; pointer-events: none; }
+.clothSlice { position: absolute; inset: 0; padding: 9px 28px 8px 16px; background: #204d38; border-top: 1px solid #c7b47a; border-bottom: 1px solid #c7b47a; clip-path: inset(0 var(--slice-right) 0 var(--slice-left)); animation: travelling-wave 2.8s linear infinite; animation-delay: var(--wave-delay); }
+.clothSlice strong { display: block; margin-top: 4px; }
+.clothLink { position: absolute; inset: -8px 0; z-index: 1; }
+@keyframes travelling-wave { 0%,100% { transform: translateY(0); filter: brightness(1); } 25% { transform: translateY(var(--wave-height)); filter: brightness(.87); } 75% { transform: translateY(calc(-1 * var(--wave-height))); filter: brightness(1.12); } }
+.towedBanner:hover .clothSlice, .towedBanner:focus-within .clothSlice { animation-play-state: paused; }
+@media(max-width:767px) { .towedBanner { height: 82px; } .clothSlice { padding: 8px 25px 8px 12px; } }
+@media(prefers-reduced-motion:reduce) { .clothSlice { animation: none; } }

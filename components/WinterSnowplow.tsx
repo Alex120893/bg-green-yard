@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n";
 import styles from "@/components/WinterHeader.module.css";
@@ -12,15 +12,19 @@ export function WinterSnowplow({ locale }: { locale: Locale }) {
     <span className={styles.clearedTrail} aria-hidden="true" />
     <span className={styles.plowConvoy} data-banner-visible={!bannerDismissed}>
       {!bannerDismissed && <span className={styles.towedBanner}>
-      <svg className={styles.flagSnowflake} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M32 3v58M7 17l50 30M7 47l50-30M25 10l7 7 7-7M25 54l7-7 7 7M10 25l10-3-1-10M54 39l-10 3 1 10M10 39l10 3-1 10M54 25l-10-3 1-10" />
-          <path d="m32 24 7 4v8l-7 4-7-4v-8Z" />
-        </g>
-      </svg>
-      <Link href={`/${locale}/contact`} className={styles.bannerLink}>
-        <span>❄️ Професионално снегопочистване от BG GREEN YARD – бързо, надеждно и качествено!</span>
-        <strong>📞 Свържете се с нас!</strong>
+      <span className={styles.clothSurface} aria-hidden="true">
+        {Array.from({ length: 24 }, (_, index) => <span key={index} className={styles.clothSlice} style={{
+          "--slice-left": `${index * 100 / 24}%`,
+          "--slice-right": `${100 - (index + 1) * 100 / 24}%`,
+          "--wave-height": `${(23 - index) / 23 * 7}px`,
+          "--wave-delay": `${-index * .11}s`,
+        } as CSSProperties}>
+          <span>❄️ Професионално снегопочистване от BG GREEN YARD – бързо, надеждно и качествено!</span>
+          <strong>📞 Свържете се с нас!</strong>
+        </span>)}
+      </span>
+      <Link href={`/${locale}/contact`} className={styles.clothLink}>
+        <span className="sr-only">❄️ Професионално снегопочистване от BG GREEN YARD – бързо, надеждно и качествено! 📞 Свържете се с нас!</span>
       </Link>
       <button type="button" className={styles.bannerClose} onClick={() => setBannerDismissed(true)} aria-label={locale === "bg" ? "Скрий рекламния флаг" : "Hide advertising flag"}>×</button>
       </span>}
