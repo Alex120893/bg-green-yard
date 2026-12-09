@@ -144,17 +144,19 @@
 .winter .towedBanner:focus-visible { outline: 3px solid #ffe5a5; outline-offset: 2px; }
 .plowConvoy:has(.towedBanner:hover), .plowConvoy:focus-within { animation-play-state: paused; }
 /* Keyboard users always get a stationary, fully visible link. */
-.plowConvoy:focus-within { animation: none; left: max(0px, calc(50% - 223px)); }
+.plowConvoy:has(.towedBanner:focus-visible) { animation: none; left: max(0px, calc(50% - 223px)); }
 @keyframes convoy-pass { from { transform: translateX(-450px); } to { transform: translateX(calc(100vw + 5px)); } }
 @keyframes flag-wave { from { transform: skewY(-.7deg); } to { transform: skewY(.7deg); } }
 @media(max-width:767px) {
   .snowScene { height: 76px; }
   .plowConvoy { width: 337px; height: 75px; animation-duration: 22s; }
   .towedBanner { width: 237px; font-size: 10px; padding: 5px 9px; bottom: 6px; }
-  .plowConvoy:focus-within { left: max(0px, calc(50% - 169px)); }
+  .plowConvoy:has(.towedBanner:focus-visible) { left: max(0px, calc(50% - 169px)); }
 }
 @media(prefers-reduced-motion:reduce) {
   .plowConvoy { animation: none; left: max(0px, calc(50% - 223px)); }
   .towedBanner { animation: none; }
 }
 @media(max-width:767px) and (prefers-reduced-motion:reduce) { .plowConvoy { left: max(0px, calc(50% - 169px)); } }
+
+.plowConvoy .photoPlow { bottom: 0; }
