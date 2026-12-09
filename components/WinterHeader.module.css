@@ -92,3 +92,8 @@
   .snowWorker { left: calc(50% - 50px); width: 108px; height: 47px; }
   .letterHat { width: 23px; height: 19px; top: -14px; left: -5px; }
 }
+
+@media (max-width: 767px) {
+  .snowWorker { width: 91px; height: 36px; left: calc(50% - 42px); }
+  .tree { width: 23px; height: 31px; }
+}
