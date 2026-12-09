@@ -1,3 +1,6 @@
+"use client";
+
+import { useWinterSeason } from "@/components/useWinterSeason";
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n";
 
@@ -11,24 +14,27 @@ export function VideoHero({ locale, eyebrow, title, lead, ctaPrimary, ctaSeconda
   ctaSecondary: string;
   stats: { value: string; label: string }[];
 }) {
+  const winter = useWinterSeason();
+  const bg = locale === "bg";
+  const winterTitle = bg ? "Снегопочистване и зимна поддръжка в София" : "Snow removal and winter maintenance in Sofia";
   return (
     <section className="garden-block garden-block-cream garden-story" aria-labelledby="home-title">
       <div className="garden-story-inner">
         <div className="garden-story-copy">
-          <p className="garden-eyebrow">{eyebrow}</p>
-          <h1 id="home-title">{title}</h1>
+          <p className="garden-eyebrow">{winter ? (bg ? "Снегопочистване и зимна поддръжка" : "Snow removal & winter maintenance") : eyebrow}</p>
+          <h1 id="home-title">{winter ? winterTitle : title}</h1>
           <span className="copper-rule" aria-hidden="true" />
-          <p className="garden-story-lead">{lead}</p>
+          <p className="garden-story-lead">{winter ? (bg ? "Професионално снегопочистване на комплекси, паркинги и алеи в София. Заявете оглед и индивидуална оферта за вашия обект." : "Professional snow removal for residential complexes, car parks and paths in Sofia. Request a site visit and a tailored quote.") : lead}</p>
           <div className="garden-story-actions">
-            <Link href={`/${locale}/services`} className="garden-button">{ctaPrimary}</Link>
+            <Link href={winter ? "/bg/snegopochistvane-sofia" : `/${locale}/services`} className="garden-button">{winter ? (bg ? "Разгледай снегопочистването" : "Snow removal services (BG)") : ctaPrimary}</Link>
             <Link href={`/${locale}/contact`} className="garden-text-link">{ctaSecondary}</Link>
           </div>
-          <div className="garden-stats">
+          {!winter && <div className="garden-stats">
             {stats.map(stat => <div key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
-          </div>
+          </div>}
         </div>
-        <video autoPlay muted loop poster="/garden.jpg" playsInline className="garden-story-video" aria-label={locale === "en" ? "Our landscaping work" : "Нашата работа в градината"}>
-          <source src="/main.mp4" type="video/mp4" />
+        <video key={winter ? "winter" : "garden"} autoPlay muted loop poster={winter ? "/snow.jpg" : "/garden.jpg"} playsInline className="garden-story-video" aria-label={winter ? winterTitle : (bg ? "Нашата работа в градината" : "Our landscaping work")}>
+          <source src={winter ? "/video_2026-11-14_17-19-55.mp4" : "/main.mp4"} type="video/mp4" />
         </video>
       </div>
     </section>
