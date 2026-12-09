@@ -172,12 +172,4 @@
 }
 @media(max-width:767px) and (prefers-reduced-motion:reduce) { .plowConvoy { left: max(0px,calc(50% - 166px)); } }
 
-/* Keep most of the flag inside the green header, with only a small lower overhang. */
-.towedBanner { top: -40px; }
-.plowConvoy::before { top: 8px; transform: rotate(12deg); }
-@media(max-width:767px) {
-  .towedBanner { top: -44px; }
-  .plowConvoy::before { top: 3px; transform: rotate(14deg); }
-}
-/* Pause the cloth as well as travel while selecting the contact link. */
-.towedBanner:hover, .towedBanner:focus { animation-play-state: paused; }
+
