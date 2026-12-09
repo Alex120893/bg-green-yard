@@ -1,9 +1,53 @@
-.winter { isolation: isolate; background: linear-gradient(110deg,#1b462a,#10351f); }
-.winter::before { content: ""; position: absolute; inset: 0 0 auto; height: 116px; background: url("/winter-realistic-layer.png") center / 100% 100% no-repeat; pointer-events: none; z-index: -1; }
-.winter > div:first-of-type { min-height: 116px; padding-top: 26px; padding-bottom: 24px; }
-.winter [aria-label="BG / EN"]::before { content: ""; position: absolute; top: -7px; left: 3px; right: 3px; height: 10px; background: #f7fcff; border-radius: 70% 80% 35% 50%; box-shadow: 0 2px 3px #c2dce0; pointer-events: none; }
-.frostedName { text-shadow: 0 -1px #effaff,0 -2px 2px #effaff80; }
-@media(max-width:767px) {
- .winter > div:first-of-type { min-height: 116px; padding-top: 24px; padding-bottom: 38px; }
- .winter::before { background-size: auto 116px; }
+.winter { isolation: isolate; }
+.winter > div:first-of-type { padding-top: 28px; padding-bottom: 16px; }
+.garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  height: 21px;
+  border-top: 2px solid #102b1d;
+  pointer-events: none;
+  overflow: hidden;
 }
+.bulb {
+  --light: #ffdc87;
+  position: relative;
+  flex: 0 0 7px;
+  height: 11px;
+  margin-top: 5px;
+  border-radius: 45% 45% 50% 50%;
+  background: radial-gradient(ellipse at 35% 25%, #fff9e8, var(--light) 65%);
+  box-shadow: 0 0 5px var(--light), 0 0 11px var(--light);
+  animation: garland-glow 2.8s ease-in-out infinite;
+}
+.bulb::before { content: ""; position: absolute; top: -5px; left: 2px; width: 3px; height: 5px; background: #173525; }
+.bulb:nth-child(3n) { --light: #ff7970; animation-delay: -1.4s; }
+.bulb:nth-child(3n + 2) { --light: #a2deed; animation-delay: -.7s; }
+@keyframes garland-glow { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+.frostedName { position: relative; }
+.frostedName::before,
+.winter nav[aria-label="Main"] > a::before,
+.winter nav[aria-label="Main"] > div > button::before,
+.winter #mobile-nav a::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  height: 8px;
+  left: 8px;
+  right: 8px;
+  top: 8px;
+  background: url("/winter-text-snow.svg") center / 100% 100% no-repeat;
+}
+.frostedName::before { left: 0; right: 0; top: 1px; height: 7px; }
+.winter #mobile-nav a { position: relative; }
+.winter #mobile-nav a::before { right: auto; width: 58px; top: 4px; height: 6px; }
+@media (max-width: 767px) {
+  .winter > div:first-of-type { padding-top: 26px; padding-bottom: 12px; }
+  .bulb { flex-basis: 5px; height: 8px; }
+  .bulb:nth-child(even) { display: none; }
+  .frostedName::before { height: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { .bulb { animation: none; opacity: 1; } }
