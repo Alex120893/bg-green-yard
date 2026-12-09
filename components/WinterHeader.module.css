@@ -202,3 +202,7 @@
 .bannerClose { border: 0; border-radius: 0; background: transparent; color: #fff5d5; }
 .bannerClose:hover { background: transparent; color: white; }
 .plowConvoy::before { content: none; display: none; }
+
+/* The tow rope belongs to the visible flag, not to the vehicle alone. */
+.plowConvoy[data-banner-visible="true"]::before { content: ""; display: block; }
+.plowConvoy[data-banner-visible="false"]::before { content: none; display: none; }
