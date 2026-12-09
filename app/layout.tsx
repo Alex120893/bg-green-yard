@@ -93,10 +93,17 @@ export default function RootLayout({
           src="https://www.googletagmanager.com/gtm.js?id=GTM-TFW6VBX3"
           strategy="afterInteractive"
         />
+        {/* Google Analytics */}
+        <Script
+          async
+          src="https://www.googletagmanager.com/gtag/js?id=G-LQMY7RMSV1"
+          strategy="afterInteractive"
+        />
         <Script id="gtag-init" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`}
+gtag('js', new Date());
+gtag('config', 'G-LQMY7RMSV1');`}
         </Script>
 
         {/* Structured Data */}
