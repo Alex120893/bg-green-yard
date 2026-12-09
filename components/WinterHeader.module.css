@@ -1,60 +1,58 @@
-/* Seasonal botanical framing. Keep the middle clear for the brand and navigation. */
-.winter {
-  background: linear-gradient(110deg, #173e30, #102f25 65%, #163b2e);
-}
-
+/* Preserve the original forest-green header and brand colors. */
 .winter > div:first-child {
   position: relative;
   isolation: isolate;
-  padding-top: 25px;
-  padding-bottom: 18px;
 }
 
-.winter > div:first-child::before,
+/* Soft snowdrifts at the base, not a repeating field of dots. */
 .winter > div:first-child::after {
   content: "";
   position: absolute;
   z-index: -1;
-  top: 0;
-  width: 160px;
-  height: 62px;
-  background: url("/winter-evergreen.svg") top left / contain no-repeat;
+  inset: auto 0 0;
+  height: 9px;
+  pointer-events: none;
+  background: #edf5ef;
+  clip-path: polygon(0 60%, 4% 45%, 10% 70%, 18% 38%, 27% 62%, 35% 45%, 44% 70%, 53% 36%, 64% 60%, 76% 32%, 88% 65%, 96% 40%, 100% 55%, 100% 100%, 0 100%);
+}
+
+.tree {
+  position: absolute;
+  left: 36%;
+  bottom: 1px;
+  width: 52px;
+  height: 72px;
   pointer-events: none;
 }
 
-.winter > div:first-child::before {
-  left: 0;
-  /* Only foliage above the logo; the larger ornament is on the right. */
-  width: 135px;
-  background-size: 200px 77px;
-  height: 29px;
+.lights {
+  filter: drop-shadow(0 0 2px #ffe3a0) drop-shadow(0 0 4px #f6cf6d99);
+  animation: winter-glow 3s ease-in-out infinite alternate;
 }
 
-.winter > div:first-child::after {
-  right: 0;
-  transform: scaleX(-1);
+@keyframes winter-glow {
+  from { opacity: .7; }
+  to { opacity: 1; }
 }
 
-.winter > div:nth-child(2) {
-  border-top: 1px solid #cbb58480;
+@media (min-width: 768px) and (max-width: 1279px) {
+  .tree { left: 55%; }
 }
 
 @media (max-width: 767px) {
   .winter > div:first-child {
-    padding-top: 20px;
-    padding-bottom: 12px;
+    padding-bottom: 40px;
   }
 
-  .winter > div:first-child::before {
-    width: 95px;
-    height: 19px;
-    background-size: 145px 56px;
+  .tree {
+    left: auto;
+    right: 22px;
+    width: 28px;
+    height: 38px;
+    bottom: 0;
   }
+}
 
-  .winter > div:first-child::after {
-    right: 0;
-    width: 120px;
-    height: 46px;
-    opacity: .6;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .lights { animation: none; }
 }
