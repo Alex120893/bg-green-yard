@@ -1,76 +1,19 @@
 .winter { isolation: isolate; }
-.winter > div:first-of-type { padding-top: 28px; padding-bottom: 16px; }
-.garland {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-around;
-  height: 30px;
-  border-top: 2px solid #102b1d;
-  pointer-events: none;
-  overflow: visible;
-}
-.bulb {
-  --light: #ffdc87;
-  position: relative;
-  flex: 0 0 9px;
-  height: 13px;
-  margin-top: 5px;
-  border-radius: 45% 45% 50% 50%;
-  background: radial-gradient(ellipse at 35% 25%, #fff9e8, var(--light) 65%);
-  box-shadow: 0 0 4px #fff9e8, 0 0 10px var(--light), 0 0 22px var(--light), 0 3px 32px var(--light);
-  animation: garland-glow 2.8s ease-in-out infinite;
-}
-.bulb::before { content: ""; position: absolute; top: -5px; left: 2px; width: 3px; height: 5px; background: #173525; }
-.bulb:nth-child(3n) { --light: #ff7970; animation-delay: -1.4s; }
-.bulb:nth-child(3n + 2) { --light: #a2deed; animation-delay: -.7s; }
-@keyframes garland-glow { 0%, 100% { opacity: 1; } 50% { opacity: .65; } }
-.frostedName { position: relative; }
-.frostedName::before,
-.winter nav[aria-label="Main"] > a::before,
-.winter nav[aria-label="Main"] > div > button::before,
-.winter #mobile-nav a::before {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  height: 12px;
-  left: 8px;
-  right: 8px;
-  top: 5px;
-  background: url("/winter-text-snow.svg") center / 100% 100% no-repeat;
-}
-.frostedName::before { left: 0; right: 0; top: -2px; height: 11px; }
-.winter #mobile-nav a { position: relative; }
-.winter #mobile-nav a::before { right: auto; width: 58px; top: 4px; height: 6px; }
-@media (max-width: 767px) {
-  .winter > div:first-of-type { padding-top: 26px; padding-bottom: 12px; }
-  .bulb { flex-basis: 7px; height: 11px; }
-  .bulb:nth-child(even) { display: none; }
-  .frostedName::before { height: 8px; top: 0; }
-}
-@media (prefers-reduced-motion: reduce) { .bulb { animation: none; opacity: 1; } }
-
-/* Snow under the lettering, without replacing the active-link underline. */
-.frostedName { padding-bottom: 3px; }
-.frostedName::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
-  height: 5px; pointer-events: none;
-  background: url("/winter-text-snow.svg") center / 100% 100% no-repeat;
-}
-.winter nav[aria-label="Main"] > a,
-.winter nav[aria-label="Main"] > div > button {
-  background-image: url("/winter-text-snow.svg");
-  background-repeat: no-repeat;
-  background-position: center calc(100% - 7px);
-  background-size: calc(100% - 18px) 5px;
-}
-/* A separate soft bank along the bottom of the green row. */
-.winter > div:first-of-type { position: relative; padding-bottom: 21px; }
+.winter > div:first-of-type { position: relative; padding-top: 34px; padding-bottom: 27px; }
+/* One continuous snowbank, no repeated tiles or snow bars on the lettering. */
 .winter > div:first-of-type::after {
-  content: ""; position: absolute; left: calc((100% - 100vw) / 2); width: 100vw;
-  bottom: -1px; height: 13px; pointer-events: none;
-  background: url("/winter-text-snow.svg") center / 320px 18px repeat-x;
-  filter: drop-shadow(0 1px 1px #bfd8df);
+  content: ""; position: absolute; left: calc((100% - 100vw) / 2);
+  bottom: -1px; width: 100vw; height: 23px; pointer-events: none;
+  background: url("/winter-soft-bank.svg") center bottom / 100% 100% no-repeat;
 }
+.garland { position: absolute; inset: 0 0 auto; height: 34px; display: flex; pointer-events: none; overflow: hidden; }
+.strand { flex: 1 0 180px; height: 34px; overflow: visible; }
+.lights, .alternateLights { filter: drop-shadow(0 0 3px #fff3c8) drop-shadow(0 0 7px #ffd677) drop-shadow(0 0 12px #f8b94a); animation: warm-twinkle 3.6s ease-in-out infinite alternate; }
+.alternateLights { animation-delay: -1.8s; }
+@keyframes warm-twinkle { from { opacity: .65; } to { opacity: 1; } }
+@media (max-width: 767px) {
+  .winter > div:first-of-type { padding-top: 33px; padding-bottom: 24px; }
+  .winter > div:first-of-type::after { height: 18px; }
+  .strand { flex-basis: 145px; }
+}
+@media (prefers-reduced-motion: reduce) { .lights, .alternateLights { animation: none; } }
