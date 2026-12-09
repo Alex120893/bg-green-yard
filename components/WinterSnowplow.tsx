@@ -1,33 +1,9 @@
-"use client";
-
-import { type CSSProperties, useState } from "react";
-import Link from "next/link";
-import type { Locale } from "@/lib/i18n";
 import styles from "@/components/WinterHeader.module.css";
 
-/** Transparent illustrated SUV; no photograph or rectangular background. */
-export function WinterSnowplow({ locale }: { locale: Locale }) {
-  const [bannerDismissed, setBannerDismissed] = useState(false);
-  return <span className={styles.plowTrack}>
-    <span className={styles.clearedTrail} aria-hidden="true" />
-    <span className={styles.plowConvoy} data-banner-visible={!bannerDismissed}>
-      {!bannerDismissed && <span className={styles.towedBanner}>
-      <span className={styles.clothSurface} aria-hidden="true">
-        {Array.from({ length: 24 }, (_, index) => <span key={index} className={styles.clothSlice} style={{
-          "--slice-left": `${index * 100 / 24}%`,
-          "--slice-right": `${100 - (index + 1) * 100 / 24}%`,
-          "--wave-height": `${(23 - index) / 23 * 7}px`,
-          "--wave-delay": `${-index * .11}s`,
-        } as CSSProperties}>
-          <span>❄️ Професионално снегопочистване от BG GREEN YARD – бързо, надеждно и качествено!</span>
-          <strong>📞 Свържете се с нас!</strong>
-        </span>)}
-      </span>
-      <Link href={`/${locale}/contact`} className={styles.clothLink}>
-        <span className="sr-only">❄️ Професионално снегопочистване от BG GREEN YARD – бързо, надеждно и качествено! 📞 Свържете се с нас!</span>
-      </Link>
-      <button type="button" className={styles.bannerClose} onClick={() => setBannerDismissed(true)} aria-label={locale === "bg" ? "Скрий рекламния флаг" : "Hide advertising flag"}>×</button>
-      </span>}
+export function WinterSnowplow() {
+  return <span className={styles.plowTrack} aria-hidden="true">
+    <span className={styles.clearedTrail} />
+    <span className={styles.plowConvoy}>
     <svg className={styles.photoPlow} viewBox="0 0 180 82" fill="none" focusable="false" aria-hidden="true">
       <ellipse cx="86" cy="73" rx="78" ry="4" fill="#dcebef" opacity=".6" />
       <path d="M15 58V18q0-7 7-7h66l14 22h26q9 0 10 9v18H15Z" fill="#263a3c" stroke="#77928b" strokeWidth="1.5" />
