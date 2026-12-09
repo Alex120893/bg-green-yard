@@ -165,3 +165,4 @@
 .plowConvoy:has(.towedBanner:focus-visible) { animation: convoy-pass 27s linear infinite paused; left: 0; }
 .plowConvoy { z-index: 3; }
 @media(max-width:767px) { .plowConvoy:has(.towedBanner:focus-visible) { animation-duration: 22s; left: 0; } }
+
