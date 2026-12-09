@@ -1,58 +1,88 @@
-/* Preserve the original forest-green header and brand colors. */
+/* Original forest-green background; artwork is layered around the real controls. */
 .winter > div:first-child {
   position: relative;
   isolation: isolate;
+  min-height: 120px;
+  padding-top: 24px;
+  padding-bottom: 22px;
 }
 
-/* Soft snowdrifts at the base, not a repeating field of dots. */
+.winter > div:first-child::before,
 .winter > div:first-child::after {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: auto 0 0;
-  height: 9px;
+  left: 0;
+  right: 0;
+  height: 36px;
   pointer-events: none;
-  background: #edf5ef;
-  clip-path: polygon(0 60%, 4% 45%, 10% 70%, 18% 38%, 27% 62%, 35% 45%, 44% 70%, 53% 36%, 64% 60%, 76% 32%, 88% 65%, 96% 40%, 100% 55%, 100% 100%, 0 100%);
+  background: url("/winter-snow-edge.svg") center top / 100% 100% no-repeat;
 }
+
+.winter > div:first-child::before { top: 0; }
+.winter > div:first-child::after {
+  bottom: -1px;
+  height: 24px;
+  transform: rotate(180deg);
+}
+
+.scenery {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.leftBranch, .rightBranch {
+  position: absolute;
+  top: 4px;
+  width: 95px;
+  height: 90px;
+  background: url("/winter-snow-branches.svg") top left / 145px 90px no-repeat;
+}
+.leftBranch { left: 0; }
+.rightBranch { right: 0; transform: scaleX(-1); }
+.snowflakes { width: 100%; height: 100%; }
 
 .tree {
   position: absolute;
   left: 36%;
-  bottom: 1px;
-  width: 52px;
-  height: 72px;
+  bottom: 5px;
+  width: 58px;
+  height: 88px;
   pointer-events: none;
+  filter: drop-shadow(0 2px 3px #051e1855);
 }
-
 .lights {
   filter: drop-shadow(0 0 2px #ffe3a0) drop-shadow(0 0 4px #f6cf6d99);
   animation: winter-glow 3s ease-in-out infinite alternate;
 }
-
 @keyframes winter-glow {
   from { opacity: .7; }
   to { opacity: 1; }
 }
-
+@media (min-width: 1280px) {
+  .winter > div:first-child { padding-left: 68px; padding-right: 52px; }
+  .tree { left: 39%; }
+  .leftBranch, .rightBranch { width: 65px; }
+}
 @media (min-width: 768px) and (max-width: 1279px) {
   .tree { left: 55%; }
+  .leftBranch, .rightBranch { opacity: .7; width: 28px; }
 }
-
 @media (max-width: 767px) {
   .winter > div:first-child {
-    padding-bottom: 40px;
+    min-height: 116px;
+    padding-top: 23px;
+    padding-bottom: 42px;
   }
-
-  .tree {
-    left: auto;
-    right: 22px;
-    width: 28px;
-    height: 38px;
-    bottom: 0;
-  }
+  .winter > div:first-child::before { height: 23px; }
+  .winter > div:first-child::after { height: 18px; }
+  .leftBranch, .rightBranch { width: 30px; height: 40px; background-size: 72px 44px; top: 0; }
+  .snowflakes { opacity: .5; }
+  .tree { left: auto; right: 24px; width: 30px; height: 42px; bottom: 2px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .lights { animation: none; }
 }

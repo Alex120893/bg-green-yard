@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { DiscountGiftPopup } from "@/components/DiscountGiftPopup";
 import { useWinterSeason } from "@/components/useWinterSeason";
 import { WinterTree } from "@/components/WinterTree";
+import { WinterScenery } from "@/components/WinterScenery";
 import winterStyles from "@/components/WinterHeader.module.css";
 import type { Locale, Messages } from "@/lib/i18n";
 
@@ -57,7 +58,7 @@ export function Navbar({ locale, nav }: { locale: Locale; nav: Messages["nav"] }
   {locale === "bg" && <DiscountGiftPopup />}
   <header className={`garden-header sticky top-0 z-50${winter ? ` ${winterStyles.winter}` : ""}`}>
     <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 md:gap-4 md:px-6 md:py-4">
-      {winter && <WinterTree />}
+      {winter && <><WinterScenery /><WinterTree /></>}
       <Link href={`/${locale}`} className="header-logo-link flex shrink-0 items-center gap-3 transition-opacity hover:opacity-90" onClick={() => setOpen(false)}>
         <BrandLogo english={locale === "en"} winter={winter} />
       </Link>
