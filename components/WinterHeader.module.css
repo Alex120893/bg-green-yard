@@ -23,6 +23,7 @@
 .winter > div:first-child::after {
   bottom: -1px;
   height: 24px;
+  background-image: url("/winter-snow-bottom.svg");
   transform: rotate(180deg);
 }
 
