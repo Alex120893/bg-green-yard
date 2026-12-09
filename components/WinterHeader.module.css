@@ -122,70 +122,52 @@
 .letterHat { width: 25px; height: 20px; left: -1px; top: -7px; transform: none; }
 @media (max-width: 767px) { .letterHat { width: 22px; height: 18px; left: -1px; top: -6px; } }
 
-/* A readable, actionable flag follows behind the vehicle. */
-.snowScene { height: 65px; }
-.plowTrack { top: 0; }
+/* Compact header; the cloth floats outside the snow row rather than adding height. */
+.winter > div:first-of-type { padding-top: 28px; padding-bottom: 12px; }
+.snowScene { height: 22px; overflow: visible; }
+.plowTrack { top: -34px; overflow: visible; }
 .plowConvoy {
-  position: absolute; left: 0; bottom: 0; width: 446px; height: 64px;
-  animation: convoy-pass 27s linear infinite;
+  position: absolute; left: 0; bottom: 0; width: 478px; height: 56px;
+  z-index: 4; pointer-events: none; animation: convoy-pass 30s linear infinite;
 }
-.photoPlow { animation: none; left: auto; right: 0; bottom: -8px; }
+.plowConvoy .photoPlow { animation: none; left: auto; right: 0; bottom: 0; }
 .towedBanner {
-  position: absolute; left: 0; bottom: 7px; width: 316px; min-height: 52px;
-  padding: 6px 12px; border: 1px solid #95b68a; border-radius: 4px 12px 8px 4px;
-  background: linear-gradient(100deg, #244e37, #346345 60%, #244e37);
-  box-shadow: inset 7px 0 12px #102c2533, 0 2px 4px #08291a33;
-  color: #f3f6e6; font-size: 11px; line-height: 1.4; pointer-events: auto;
-  transform-origin: right center; animation: flag-wave 3s ease-in-out infinite alternate;
+  position: absolute; left: 0; top: 28px; width: 342px; min-height: 75px;
+  padding: 12px 23px 12px 24px;
+  color: #f8f3df; font-size: 12px; line-height: 1.45;
+  border: 0; border-radius: 0; pointer-events: auto;
+  background: linear-gradient(100deg,#123426,#31583e 18%,#214d34 45%,#376346 70%,#143a29 100%);
+  box-shadow: 0 6px 12px #08291a40;
+  clip-path: polygon(0 7%,23% 0,50% 6%,76% 2%,100% 0,100% 100%,76% 97%,50% 100%,23% 95%,0 100%,5% 52%);
+  transform-origin: 100% 0;
+  animation: wind-cloth 3.4s ease-in-out infinite alternate;
 }
-.towedBanner::after { content: ""; position: absolute; right: -23px; top: 65%; width: 22px; height: 1px; background: #b7bba0; }
-.towedBanner strong { display: block; margin-top: 3px; color: #ffe5a5; }
-.towedBanner:hover { background: #365f42; text-decoration: underline; }
-.winter .towedBanner:focus-visible { outline: 3px solid #ffe5a5; outline-offset: 2px; }
+.towedBanner::before {
+  content: ""; position: absolute; inset: 5px 8px 5px 12px;
+  border-top: 1px solid #d0b677; border-bottom: 1px solid #d0b677;
+  pointer-events: none;
+}
+.towedBanner::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 3px; background: #acbd91; }
+.towedBanner strong { display: block; margin-top: 6px; color: #ffe3a3; font-size: 13px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.towedBanner:hover { filter: brightness(1.12); }
+.winter .towedBanner:focus-visible { outline: 3px solid #ffe3a3; outline-offset: -6px; }
+.plowConvoy::before { content: ""; position: absolute; right: 99px; top: 24px; width: 38px; height: 1px; transform: rotate(-6deg); background: #bfcaac; }
 .plowConvoy:has(.towedBanner:hover), .plowConvoy:focus-within { animation-play-state: paused; }
-/* Keyboard users always get a stationary, fully visible link. */
-.plowConvoy:has(.towedBanner:focus-visible) { animation: none; left: max(0px, calc(50% - 223px)); }
-@keyframes convoy-pass { from { transform: translateX(-450px); } to { transform: translateX(calc(100vw + 5px)); } }
-@keyframes flag-wave { from { transform: skewY(-.7deg); } to { transform: skewY(.7deg); } }
+@keyframes convoy-pass { from { transform: translateX(-485px); } to { transform: translateX(calc(100vw + 5px)); } }
+@keyframes wind-cloth {
+  from { transform: rotate(-2deg) perspective(650px) rotateY(-9deg); clip-path: polygon(0 5%,23% 1%,50% 7%,76% 3%,100% 0,100% 100%,76% 96%,50% 100%,23% 94%,0 99%,5% 52%); }
+  to { transform: rotate(2deg) perspective(650px) rotateY(7deg); clip-path: polygon(0 10%,23% 6%,50% 0,76% 4%,100% 0,100% 100%,76% 99%,50% 94%,23% 100%,0 96%,5% 52%); }
+}
 @media(max-width:767px) {
-  .snowScene { height: 76px; }
-  .plowConvoy { width: 337px; height: 75px; animation-duration: 22s; }
-  .towedBanner { width: 237px; font-size: 10px; padding: 5px 9px; bottom: 6px; }
-  .plowConvoy:has(.towedBanner:focus-visible) { left: max(0px, calc(50% - 169px)); }
+  .winter > div:first-of-type { padding-top: 27px; padding-bottom: 9px; }
+  .snowScene { height: 22px; }
+  .plowConvoy { width: 333px; height: 48px; animation-duration: 24s; }
+  .towedBanner { width: 234px; min-height: 78px; top: 23px; padding: 11px 13px 11px 17px; font-size: 10px; }
+  .towedBanner strong { font-size: 11px; }
+  .plowConvoy::before { right: 77px; width: 23px; top: 21px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .plowConvoy { animation: none; left: max(0px, calc(50% - 223px)); }
+  .plowConvoy { animation: none; left: max(0px,calc(50% - 239px)); }
   .towedBanner { animation: none; }
 }
-@media(max-width:767px) and (prefers-reduced-motion:reduce) { .plowConvoy { left: max(0px, calc(50% - 169px)); } }
-
-.plowConvoy .photoPlow { bottom: 0; }
-
-/* Keep the hit target fixed under the pointer while clicking. */
-.plowConvoy:has(.towedBanner:focus-visible) { animation: convoy-pass 27s linear infinite paused; left: 0; }
-.plowConvoy { z-index: 3; }
-@media(max-width:767px) { .plowConvoy:has(.towedBanner:focus-visible) { animation-duration: 22s; left: 0; } }
-
-/* Clean advertising cloth: calm shape, clear type and one restrained gold edge. */
-.towedBanner {
-  background: linear-gradient(105deg, #183e2c, #28543b 55%, #1b412f);
-  color: #fffdf3;
-  border: 1px solid #c5a86a;
-  border-radius: 3px;
-  clip-path: none;
-  padding: 7px 13px;
-  font-size: 12px;
-  line-height: 1.4;
-  text-shadow: none;
-  box-shadow: inset 0 0 0 2px #ffffff04, 0 2px 5px #071e2340;
-  animation: neat-cloth 4s ease-in-out infinite alternate;
-}
-.towedBanner strong { color: #ffe2a0; font-size: 13px; font-weight: 800; margin-top: 4px; text-decoration: underline; text-underline-offset: 3px; }
-.towedBanner:hover { background: #2c583e; }
-@keyframes neat-cloth { from { transform: skewY(-.25deg); } to { transform: skewY(.25deg); } }
-@media(max-width:767px) { .towedBanner { padding: 6px 10px; font-size: 10px; line-height: 1.4; } .towedBanner strong { font-size: 11px; } }
-@media(prefers-reduced-motion:reduce) { .towedBanner { animation: none; } }
-/* Reserve enough vertical space for the full copy, without clipping its first line. */
-.snowScene { height: 82px; }
-.plowConvoy { height: 81px; }
-@media(max-width:767px) { .snowScene { height: 86px; } .plowConvoy { height: 85px; } }
+@media(max-width:767px) and (prefers-reduced-motion:reduce) { .plowConvoy { left: max(0px,calc(50% - 166px)); } }
