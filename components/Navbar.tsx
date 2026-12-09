@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { DiscountGiftPopup } from "@/components/DiscountGiftPopup";
 import { WinterTree } from "@/components/WinterTree";
-import { WinterSnowWorker } from "@/components/WinterSnowWorker";
+import { WinterSnowplow } from "@/components/WinterSnowplow";
 import { WinterGarland } from "@/components/WinterGarland";
 import { useWinterSeason } from "@/components/useWinterSeason";
 import winterStyles from "@/components/WinterHeader.module.css";
@@ -89,7 +89,7 @@ export function Navbar({ locale, nav }: { locale: Locale; nav: Messages["nav"] }
         <button type="button" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 xl:hidden" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((value) => !value)}><span className="sr-only">{open ? nav.closeMenu : nav.openMenu}</span><span className="flex flex-col gap-1.5" aria-hidden><span className={`block h-0.5 w-5 bg-white transition-transform ${open ? "translate-y-2 rotate-45" : ""}`} /><span className={`block h-0.5 w-5 bg-white transition-opacity ${open ? "opacity-0" : ""}`} /><span className={`block h-0.5 w-5 bg-white transition-transform ${open ? "-translate-y-2 -rotate-45" : ""}`} /></span></button>
       </div>
     </div>
-    {winter && <div className={winterStyles.snowScene} aria-hidden="true"><div className={winterStyles.sceneFigures}><WinterTree /><WinterSnowWorker /></div></div>}
+    {winter && <div className={winterStyles.snowScene} aria-hidden="true"><div className={winterStyles.sceneFigures}><WinterTree /><WinterSnowplow /></div></div>}
     <div className="border-t border-border bg-surface px-4 md:px-6">
       <SocialContactLinks
         layout="header"
