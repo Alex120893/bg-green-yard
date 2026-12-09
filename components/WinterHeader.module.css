@@ -3,17 +3,30 @@
 /* One continuous snowbank, no repeated tiles or snow bars on the lettering. */
 .winter > div:first-of-type::after {
   content: ""; position: absolute; left: calc((100% - 100vw) / 2);
-  bottom: -1px; width: 100vw; height: 23px; pointer-events: none;
+  bottom: -2px; width: 100vw; height: 24px; pointer-events: none;
   background: url("/winter-soft-bank.svg") center bottom / 100% 100% no-repeat;
 }
 .garland { position: absolute; inset: 0 0 auto; height: 34px; display: flex; pointer-events: none; overflow: hidden; }
 .strand { flex: 1 0 180px; height: 34px; overflow: visible; }
-.lights, .alternateLights { filter: drop-shadow(0 0 3px #fff3c8) drop-shadow(0 0 7px #ffd677) drop-shadow(0 0 12px #f8b94a); animation: warm-twinkle 3.6s ease-in-out infinite alternate; }
+.lights, .alternateLights { filter: drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 10px #ffe697) drop-shadow(0 0 18px #ffd059); animation: warm-twinkle 3.6s ease-in-out infinite alternate; }
 .alternateLights { animation-delay: -1.8s; }
-@keyframes warm-twinkle { from { opacity: .65; } to { opacity: 1; } }
+@keyframes warm-twinkle { from { opacity: .85; } to { opacity: 1; } }
 @media (max-width: 767px) {
   .winter > div:first-of-type { padding-top: 33px; padding-bottom: 24px; }
   .winter > div:first-of-type::after { height: 18px; }
   .strand { flex-basis: 145px; }
 }
 @media (prefers-reduced-motion: reduce) { .lights, .alternateLights { animation: none; } }
+
+/* Snow only below the link text. Keep the original active-link marker. */
+.winter nav[aria-label="Main"] > a,
+.winter nav[aria-label="Main"] > div > button,
+.winter #mobile-nav a {
+  background-image: url("/winter-text-snow.svg");
+  background-position: center calc(100% - 5px);
+  background-size: calc(100% - 18px) 6px;
+  background-repeat: no-repeat;
+}
+.winter #mobile-nav a { background-size: 64px 5px; background-position: 12px calc(100% - 3px); }
+/* Hide the contact-row seam behind the continuous white bank. */
+.winter > div:nth-of-type(2) { border-top-color: transparent; }
