@@ -3,7 +3,7 @@
 .scenery { position: absolute; inset: 0 0 auto; height: 116px; z-index: -1; pointer-events: none; background-image: radial-gradient(#ffffff40 1.2px, transparent 1.2px), radial-gradient(#d8f3ff30 1px, transparent 1px); background-size: 38px 38px, 61px 61px; background-position: 0 0, 19px 27px; }
 .topSnow { position: absolute; top: 0; width: 100%; height: 28px; }
 .bottomSnow { position: absolute; bottom: -1px; width: 100%; height: 14px; }
-.branch { position: absolute; top: 0; left: 0; width: 176px; height: 96px; opacity: .9; }
+.branch { position: absolute; top: 0; left: 0; width: 138px; height: 100px; opacity: .9; }
 .rightBranch { left: auto; right: 0; transform: scaleX(-1); }
 .winter [aria-label="BG / EN"]::before { content: ""; pointer-events: none; position: absolute; top: -7px; left: 4px; right: 4px; height: 10px; background: white; border-radius: 75% 65% 45% 55%; transform: rotate(-3deg); }
 .winter > div:nth-of-type(2) { background: #eef4f7; }
@@ -13,8 +13,19 @@
 @media (min-width: 768px) and (max-width: 1279px) { .tree { left: 60%; } }
 @media (max-width: 767px) {
   .winter > div:first-of-type { min-height: 116px; padding-top: 24px; padding-bottom: 42px; }
-  .branch { width: 65px; height: 44px; opacity: .65; }
+  .branch { width: 52px; height: 42px; opacity: .65; }
   .tree { left: auto; right: 27px; width: 28px; height: 40px; bottom: 3px; }
   .topSnow { height: 21px; }
 }
 @media (prefers-reduced-motion: reduce) { .lights { animation: none; } }
+
+.frostedName { position: relative; }
+.frostedName::after {
+  content: attr(data-snow-text);
+  position: absolute;
+  inset: 0;
+  color: #f7fcff;
+  pointer-events: none;
+  clip-path: polygon(0 16%, 9% 12%, 17% 19%, 25% 13%, 35% 17%, 46% 12%, 56% 19%, 67% 13%, 78% 17%, 89% 12%, 100% 16%, 100% 29%, 91% 25%, 81% 30%, 70% 24%, 60% 29%, 49% 25%, 38% 30%, 28% 25%, 17% 29%, 8% 24%, 0 29%);
+  text-shadow: 0 1px 1px #cfe7f5;
+}
