@@ -1,3 +1,5 @@
+import styles from "@/components/WinterHeader.module.css";
+
 export function BrandLogo({ english = false, winter = false }: { english?: boolean; winter?: boolean }) {
   return (
     <span className="brand-logo">
@@ -16,7 +18,7 @@ export function BrandLogo({ english = false, winter = false }: { english?: boole
         </g>}
       </svg>
       <span>
-        <span className="brand-logo-name">BG GREEN <span>YARD</span></span>
+        <span className={`brand-logo-name${winter ? ` ${styles.frostedName}` : ""}`} data-snow-text={winter ? "BG GREEN YARD" : undefined}>BG GREEN <span>YARD</span></span>
         <span className="brand-logo-tagline">{english ? "LANDSCAPING · MAINTENANCE · GARDEN SOLUTIONS" : "ОЗЕЛЕНЯВАНЕ · ПОДДРЪЖКА · ГРАДИНСКИ РЕШЕНИЯ"}</span>
       </span>
     </span>
