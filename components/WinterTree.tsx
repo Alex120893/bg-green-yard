@@ -19,7 +19,7 @@ export function WinterTree() {
         })}
       </g>
       <path d="M24 30c5 6 13 8 20 8M19 47c7 8 19 12 29 12M13 65c10 9 22 11 38 7" stroke="#dec27d" strokeWidth="1.4" strokeLinecap="round" />
-      <g className={styles.lights} fill="#ffe8a2" stroke="#fff4ce" strokeWidth=".7">
+      <g fill="#d4ad62" stroke="#fff4ce" strokeWidth=".7">
         <circle cx="25" cy="31" r="1.9" /><circle cx="34" cy="36" r="1.9" /><circle cx="43" cy="38" r="1.9" />
         <circle cx="20" cy="48" r="1.9" /><circle cx="30" cy="54" r="1.9" /><circle cx="42" cy="58" r="1.9" />
         <circle cx="15" cy="66" r="1.9" /><circle cx="26" cy="72" r="1.9" /><circle cx="39" cy="74" r="1.9" /><circle cx="50" cy="72" r="1.9" />
