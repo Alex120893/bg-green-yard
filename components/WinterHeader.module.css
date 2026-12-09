@@ -1,123 +1,48 @@
-/* Original forest-green background; artwork is layered around the real controls. */
-.winter > div:first-child {
-  position: relative;
+/* One full-width seasonal frame for both languages and all viewport sizes. */
+.winter {
+  position: sticky;
   isolation: isolate;
-  min-height: 120px;
-  padding-top: 24px;
-  padding-bottom: 22px;
+  background: linear-gradient(110deg, #1b462a, #10351f);
 }
-
-.winter > div:first-child::before,
-.winter > div:first-child::after {
+.winter::before {
   content: "";
   position: absolute;
-  z-index: -1;
-  left: 0;
-  right: 0;
-  height: 36px;
+  inset: 0 0 auto;
+  height: 100%;
+  max-height: 118px;
+  background: url("/winter-frame-transparent.png") center / 100% 100% no-repeat;
   pointer-events: none;
-  background: url("/winter-snow-edge.svg") center top / 100% 100% no-repeat;
-}
-
-.winter > div:first-child::before { top: 0; }
-.winter > div:first-child::after {
-  bottom: -1px;
-  height: 24px;
-  background-image: url("/winter-snow-bottom.svg");
-  transform: rotate(180deg);
-}
-
-.scenery {
-  position: absolute;
-  inset: 0;
   z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
 }
-
-.leftBranch, .rightBranch {
-  position: absolute;
-  top: 4px;
-  width: 95px;
-  height: 90px;
-  background: url("/winter-snow-branches.svg") top left / 145px 90px no-repeat;
+.winter > div:first-child {
+  position: relative;
+  min-height: 118px;
+  padding-top: 24px;
+  padding-bottom: 24px;
 }
-.leftBranch { left: 0; }
-.rightBranch { right: 0; transform: scaleX(-1); }
-.snowflakes { width: 100%; height: 100%; }
-
 .tree {
   position: absolute;
-  left: 36%;
-  bottom: 5px;
-  width: 58px;
-  height: 88px;
+  left: 38%;
+  bottom: 8px;
+  width: 42px;
+  height: 62px;
   pointer-events: none;
-  filter: drop-shadow(0 2px 3px #051e1855);
 }
 .lights {
-  filter: drop-shadow(0 0 2px #ffe3a0) drop-shadow(0 0 4px #f6cf6d99);
+  filter: drop-shadow(0 0 3px #ffe3a0);
   animation: winter-glow 3s ease-in-out infinite alternate;
 }
-@keyframes winter-glow {
-  from { opacity: .7; }
-  to { opacity: 1; }
-}
-@media (min-width: 1280px) {
-  .winter > div:first-child { padding-left: 68px; padding-right: 52px; }
-  .tree { left: 39%; }
-  .leftBranch, .rightBranch { width: 65px; }
-}
+@keyframes winter-glow { from { opacity: .65; } to { opacity: 1; } }
 @media (min-width: 768px) and (max-width: 1279px) {
-  .tree { left: 55%; }
-  .leftBranch, .rightBranch { opacity: .7; width: 28px; }
+  .tree { left: 60%; }
 }
 @media (max-width: 767px) {
   .winter > div:first-child {
     min-height: 116px;
-    padding-top: 23px;
+    padding-top: 22px;
     padding-bottom: 42px;
   }
-  .winter > div:first-child::before { height: 23px; }
-  .winter > div:first-child::after { height: 18px; }
-  .leftBranch, .rightBranch { width: 30px; height: 40px; background-size: 72px 44px; top: 0; }
-  .snowflakes { opacity: .5; }
-  .tree { left: auto; right: 24px; width: 30px; height: 42px; bottom: 2px; }
+  .winter::before { max-height: 116px; background-size: auto 116px; }
+  .tree { left: auto; right: 28px; width: 28px; height: 40px; bottom: 3px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .lights { animation: none; }
-}
-
-/* The supplied artwork already includes BG labels. Use it only at readable desktop widths. */
-.referenceBanner { display: none; }
-@media (min-width: 1280px) {
-  .referenceMode > div:first-child {
-    padding: 0;
-    min-height: 0;
-    display: block;
-  }
-  .referenceMode > div:first-child::before,
-  .referenceMode > div:first-child::after,
-  .referenceMode > div:first-child > :not(.referenceBanner) { display: none; }
-  .referenceBanner { display: block; position: relative; width: 100%; }
-  .referenceImage { display: block; width: 100%; height: auto; }
-  .hotspot, .referenceServices {
-    position: absolute;
-    top: 35%;
-    height: 38%;
-    border-radius: 4px;
-  }
-  .referenceBanner .hotspot:focus-visible,
-  .referenceServices:focus-within { outline: 2px solid #fff7ce; outline-offset: 2px; }
-  .hotspot:hover { background: #ffffff12; }
-  .referenceServices { left: 48.8%; width: 5%; }
-  .referenceServices summary { height: 100%; cursor: pointer; list-style: none; }
-  .referenceServices summary::-webkit-details-marker { display: none; }
-  .referenceServices > div {
-    position: absolute; top: 100%; left: 0; z-index: 60;
-    width: 280px; padding: 8px; border-radius: 14px;
-    background: #fff; color: #163923; box-shadow: 0 8px 30px #0003;
-  }
-  .referenceServices > div a { display: block; padding: 10px 14px; font-size: 14px; border-radius: 8px; }
-  .referenceServices > div a:hover { background: #edf3e8; }
-}
+@media (prefers-reduced-motion: reduce) { .lights { animation: none; } }
