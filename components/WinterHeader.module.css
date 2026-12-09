@@ -1,31 +1,9 @@
-.winter { isolation: isolate; background: linear-gradient(#173e29, #1f5136 50%, #173d28); }
-.winter > div:first-of-type { position: relative; min-height: 116px; padding-top: 26px; padding-bottom: 24px; }
-.scenery { position: absolute; inset: 0 0 auto; height: 116px; z-index: -1; pointer-events: none; background-image: radial-gradient(#ffffff40 1.2px, transparent 1.2px), radial-gradient(#d8f3ff30 1px, transparent 1px); background-size: 38px 38px, 61px 61px; background-position: 0 0, 19px 27px; }
-.topSnow { position: absolute; top: 0; width: 100%; height: 28px; }
-.bottomSnow { position: absolute; bottom: -1px; width: 100%; height: 14px; }
-.branch { position: absolute; top: 0; left: 0; width: 138px; height: 100px; opacity: .9; }
-.rightBranch { left: auto; right: 0; transform: scaleX(-1); }
-.winter [aria-label="BG / EN"]::before { content: ""; pointer-events: none; position: absolute; top: -7px; left: 4px; right: 4px; height: 10px; background: white; border-radius: 75% 65% 45% 55%; transform: rotate(-3deg); }
-.winter > div:nth-of-type(2) { background: #eef4f7; }
-.tree { position: absolute; left: 38%; bottom: 13px; width: 48px; height: 64px; pointer-events: none; }
-.lights { filter: drop-shadow(0 0 3px #ffe3a0); animation: winter-glow 3s ease-in-out infinite alternate; }
-@keyframes winter-glow { from { opacity: .65; } to { opacity: 1; } }
-@media (min-width: 768px) and (max-width: 1279px) { .tree { left: 60%; } }
-@media (max-width: 767px) {
-  .winter > div:first-of-type { min-height: 116px; padding-top: 24px; padding-bottom: 42px; }
-  .branch { width: 52px; height: 42px; opacity: .65; }
-  .tree { left: auto; right: 27px; width: 28px; height: 40px; bottom: 3px; }
-  .topSnow { height: 21px; }
-}
-@media (prefers-reduced-motion: reduce) { .lights { animation: none; } }
-
-.frostedName { position: relative; }
-.frostedName::after {
-  content: attr(data-snow-text);
-  position: absolute;
-  inset: 0;
-  color: #f7fcff;
-  pointer-events: none;
-  clip-path: polygon(0 16%, 9% 12%, 17% 19%, 25% 13%, 35% 17%, 46% 12%, 56% 19%, 67% 13%, 78% 17%, 89% 12%, 100% 16%, 100% 29%, 91% 25%, 81% 30%, 70% 24%, 60% 29%, 49% 25%, 38% 30%, 28% 25%, 17% 29%, 8% 24%, 0 29%);
-  text-shadow: 0 1px 1px #cfe7f5;
+.winter { isolation: isolate; background: linear-gradient(110deg,#1b462a,#10351f); }
+.winter::before { content: ""; position: absolute; inset: 0 0 auto; height: 116px; background: url("/winter-realistic-layer.png") center / 100% 100% no-repeat; pointer-events: none; z-index: -1; }
+.winter > div:first-of-type { min-height: 116px; padding-top: 26px; padding-bottom: 24px; }
+.winter [aria-label="BG / EN"]::before { content: ""; position: absolute; top: -7px; left: 3px; right: 3px; height: 10px; background: #f7fcff; border-radius: 70% 80% 35% 50%; box-shadow: 0 2px 3px #c2dce0; pointer-events: none; }
+.frostedName { text-shadow: 0 -1px #effaff,0 -2px 2px #effaff80; }
+@media(max-width:767px) {
+ .winter > div:first-of-type { min-height: 116px; padding-top: 24px; padding-bottom: 38px; }
+ .winter::before { background-size: auto 116px; }
 }
