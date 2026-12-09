@@ -8,7 +8,7 @@ export function BrandLogo({ english = false, winter = false }: { english?: boole
         <path d="M26 54C7 49 4 35 5 24 22 28 30 39 26 54Z" fill="#78b92c" />
         <path d="M29 61C30 44 40 29 53 16M28 59 13 36" stroke="#c4df73" strokeWidth="1.6" strokeLinecap="round" />
         {winter && <g data-winter-hat="true">
-          <g transform="translate(39, -8) rotate(14)">
+          <g transform="translate(44, -9) rotate(25, 13, 17)">
             <path d="M3 15C3 3 23 3 23 15Z" fill="#d63629" />
             <path d="M5 11.5H21" stroke="#fff" strokeWidth="1.6" strokeDasharray="2 2" />
             <rect x="1" y="14" width="24" height="6" rx="3" fill="white" />
