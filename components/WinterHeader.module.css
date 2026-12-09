@@ -60,3 +60,20 @@
   .shovelingArms, .shovelingTool, .snowSpray { animation: none; }
   .snowSpray { display: none; }
 }
+
+.lastLetter { position: relative; display: inline-block; }
+.letterHat { position: absolute; width: 30px; height: 24px; left: -7px; top: -18px; transform: rotate(5deg); pointer-events: none; }
+.snowWorker { left: calc(50% - 82px); width: 164px; height: 72px; bottom: 0; }
+.snowScene { height: 72px; }
+.workerPush { animation: push-along-path 4s ease-in-out infinite alternate; }
+@keyframes push-along-path { from { transform: translateX(-10px); } to { transform: translateX(12px); } }
+@media (max-width: 767px) {
+  .letterHat { width: 25px; height: 20px; left: -5px; top: -15px; }
+  .snowScene { height: 62px; }
+  .snowWorker { left: calc(50% - 72px); width: 144px; height: 62px; }
+}
+@media (prefers-reduced-motion: reduce) { .workerPush { animation: none; } }
+
+/* The tree is decorated, but intentionally unlit; only the overhead garland blinks. */
+.tree { left: calc(50% - 136px); }
+@media (max-width: 767px) { .tree { left: calc(50% - 113px); } }

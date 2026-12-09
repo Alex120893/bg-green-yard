@@ -2,8 +2,12 @@ import styles from "@/components/WinterHeader.module.css";
 
 /** Decorative snow-clearing scene, kept out of navigation and the accessibility tree. */
 export function WinterSnowWorker() {
-  return <svg className={styles.snowWorker} viewBox="0 0 108 80" fill="none" aria-hidden="true" focusable="false">
-    <ellipse cx="57" cy="75" rx="48" ry="4" fill="#e8f3f6" />
+  return <svg className={styles.snowWorker} viewBox="-40 0 190 90" fill="none" aria-hidden="true" focusable="false">
+    <path d="M-39 70Q30 64 148 70V89H-39Z" fill="#e7f1f4" />
+    <path className={styles.clearedPath} d="M-38 74H92L82 85H-38Z" fill="#7b8c91" />
+    <path d="M-38 78H85M-12 74v10m29-10v10m29-10v10m29-10v10" stroke="#a9b7bb" strokeWidth=".6" />
+    <path d="M-39 72Q-19 66 0 71T39 70 77 71M-39 86Q-9 80 13 85T58 85 93 81" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+    <g className={styles.workerPush}>
     <path d="m38 48-7 21m14-20 12 18" stroke="#233745" strokeWidth="8" strokeLinecap="round" />
     <path d="M25 71h12m16-2 10 3" stroke="#152b34" strokeWidth="6" strokeLinecap="round" />
     <path d="m32 29 17-4 7 23-25 5Z" fill="#dc6845" />
@@ -28,5 +32,6 @@ export function WinterSnowWorker() {
     </g>
     <g className={styles.snowSpray} fill="#fff"><circle cx="94" cy="60" r="1.7"/><circle cx="100" cy="55" r="1.2"/><circle cx="89" cy="56" r="1.4"/></g>
     <path d="M9 74c4-8 11-6 15-3 5-7 13-3 16 3m49 0c6-10 13-6 17 0" fill="#fff" />
+    </g>
   </svg>;
 }
