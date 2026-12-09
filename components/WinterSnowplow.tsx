@@ -12,6 +12,12 @@ export function WinterSnowplow({ locale }: { locale: Locale }) {
     <span className={styles.clearedTrail} aria-hidden="true" />
     <span className={styles.plowConvoy} data-banner-visible={!bannerDismissed}>
       {!bannerDismissed && <span className={styles.towedBanner}>
+      <svg className={styles.flagSnowflake} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M32 3v58M7 17l50 30M7 47l50-30M25 10l7 7 7-7M25 54l7-7 7 7M10 25l10-3-1-10M54 39l-10 3 1 10M10 39l10 3-1 10M54 25l-10-3 1-10" />
+          <path d="m32 24 7 4v8l-7 4-7-4v-8Z" />
+        </g>
+      </svg>
       <Link href={`/${locale}/contact`} className={styles.bannerLink}>
         <span>❄️ Професионално снегопочистване от BG GREEN YARD – бързо, надеждно и качествено!</span>
         <strong>📞 Свържете се с нас!</strong>
