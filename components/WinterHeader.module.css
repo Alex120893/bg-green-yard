@@ -172,4 +172,4 @@
 }
 @media(max-width:767px) and (prefers-reduced-motion:reduce) { .plowConvoy { left: max(0px,calc(50% - 166px)); } }
 
-.towedBanner:hover, .towedBanner:focus { animation-play-state: paused; }
+
