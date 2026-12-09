@@ -77,3 +77,18 @@
 /* The tree is decorated, but intentionally unlit; only the overhead garland blinks. */
 .tree { left: calc(50% - 136px); }
 @media (max-width: 767px) { .tree { left: calc(50% - 113px); } }
+
+/* Compact layout: figures rise into the spare space below the navigation. */
+.winter > div:first-of-type { padding-top: 29px; padding-bottom: 12px; }
+.snowScene { height: 24px; }
+.tree { left: calc(50% - 104px); width: 29px; height: 40px; bottom: 3px; }
+.snowWorker { left: calc(50% - 67px); width: 126px; height: 55px; bottom: 0; }
+.snowScene::after { height: 13px; }
+.letterHat { width: 27px; height: 22px; top: -16px; left: -6px; transform: rotate(-7deg); }
+@media (max-width: 767px) {
+  .winter > div:first-of-type { padding-top: 28px; padding-bottom: 9px; }
+  .snowScene { height: 27px; }
+  .tree { left: calc(50% - 84px); width: 25px; height: 35px; }
+  .snowWorker { left: calc(50% - 50px); width: 108px; height: 47px; }
+  .letterHat { width: 23px; height: 19px; top: -14px; left: -5px; }
+}
