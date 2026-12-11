@@ -26,7 +26,7 @@ export function VideoHero({ locale, eyebrow, title, lead, ctaPrimary, ctaSeconda
           <span className="copper-rule" aria-hidden="true" />
           <p className="garden-story-lead">{winter ? (bg ? "Професионално снегопочистване на комплекси, паркинги и алеи в София. Заявете оглед и индивидуална оферта за вашия обект." : "Professional snow removal for residential complexes, car parks and paths in Sofia. Request a site visit and a tailored quote.") : lead}</p>
           <div className="garden-story-actions">
-            <Link href={winter ? "/bg/snegopochistvane-sofia" : `/${locale}/services`} className="garden-button">{winter ? (bg ? "Услуги по снегопочистване" : "Snow removal services (BG)") : ctaPrimary}</Link>
+            <Link href={winter ? "/bg/snegopochistvane-sofia" : `/${locale}/services`} className="garden-button">{winter ? (bg ? "Повече за услугата" : "Snow removal services (BG)") : ctaPrimary}</Link>
             <Link href={`/${locale}/contact`} className="garden-text-link">{ctaSecondary}</Link>
           </div>
           {!winter && <div className="garden-stats">
