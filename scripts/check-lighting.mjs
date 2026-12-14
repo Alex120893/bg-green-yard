@@ -8,7 +8,13 @@ assert.ok(home.includes('src="/video_2026-11-27_19-04-02.mp4"'));
 const video = await fetch(base + '/video_2026-11-27_19-04-02.mp4', { headers: { Range: 'bytes=0-1023' } });
 assert.equal(video.status, 206);
 assert.equal((await video.arrayBuffer()).byteLength, 1024);
-assert.ok(home.indexOf('garden-lighting-title') > home.indexOf('winter-maintenance-title'));
+for (const locale of ['bg', 'en']) {
+  const html = locale === 'bg' ? home : await get('/en');
+  const ids = ['home-landscaping-title', 'garden-lighting-title', 'garden-irrigation-title', 'winter-maintenance-title'];
+  const positions = ids.map(id => html.indexOf(`aria-labelledby="${id}"`));
+  assert.ok(positions.every(position => position >= 0), `${locale}: all four service blocks exist`);
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions, `${locale}: landscaping, lighting, irrigation, winter order`);
+}
 assert.ok(home.includes(`href="${path}"`));
 assert.ok(home.includes('Осветление'));
 const winterBlock = home.match(/<section[^>]*aria-labelledby="winter-maintenance-title"[\s\S]*?<\/section>/)?.[0];
