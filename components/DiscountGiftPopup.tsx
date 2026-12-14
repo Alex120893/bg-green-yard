@@ -18,7 +18,11 @@ function hasSeenOffer() {
   }
 }
 
-export function DiscountGiftPopup() {
+export function DiscountGiftPopup({
+  content,
+}: {
+  content?: Record<string, string>;
+}) {
   const [opened, setOpened] = useState(false);
 
   useEffect(() => {
@@ -41,18 +45,62 @@ export function DiscountGiftPopup() {
   if (!opened) return null;
 
   return (
-    <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="discount-gift-title" aria-describedby="discount-gift-description">
+    <div
+      className={styles.overlay}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="discount-gift-title"
+      aria-describedby="discount-gift-description"
+    >
       <div className={styles.dialog}>
-        <button type="button" onClick={() => setOpened(false)} className={styles.close} aria-label="Затвори предложението">×</button>
+        <button
+          type="button"
+          onClick={() => setOpened(false)}
+          className={styles.close}
+          aria-label="Затвори предложението"
+        >
+          ×
+        </button>
         <div className={styles.header}>
           <div className={styles.badge}>−{pricing.discount.percent}%</div>
           <p className={styles.eyebrow}>Подарък за Вашата градина</p>
-          <h2 id="discount-gift-title" className={styles.title}>Вземете<br />отстъпката!</h2>
+          <h2 id="discount-gift-title" className={styles.title}>
+            {content?.title || (
+              <>
+                Вземете
+                <br />
+                отстъпката!
+              </>
+            )}
+          </h2>
         </div>
         <div className={styles.body}>
-          <p id="discount-gift-description" className={styles.copy}>Получете {pricing.discount.percent}% отстъпка за първата заявка за поддръжка на градина или зелени площи</p>
-          <Link href="/bg/calculator?promo=first-garden#calculator-form" onClick={() => setOpened(false)} className={styles.cta}>Вземете своята отстъпка</Link>
-          <button type="button" onClick={() => setOpened(false)} className={styles.decline}>Не, благодаря</button>
+          <p id="discount-gift-description" className={styles.copy}>
+            {content?.description || (
+              <>
+                Получете {pricing.discount.percent}% отстъпка за първата заявка
+                за поддръжка на градина или зелени площи
+              </>
+            )}
+          </p>
+          <Link
+            href={
+              content?.href?.startsWith("/") && !content.href.startsWith("//")
+                ? content.href
+                : "/bg/calculator?promo=first-garden#calculator-form"
+            }
+            onClick={() => setOpened(false)}
+            className={styles.cta}
+          >
+            {content?.button || "Вземете своята отстъпка"}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setOpened(false)}
+            className={styles.decline}
+          >
+            Не, благодаря
+          </button>
         </div>
       </div>
     </div>
