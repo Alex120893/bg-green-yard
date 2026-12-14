@@ -1,32 +1,10 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-
-export function GalleryVideo({ src }: { src: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-
-    const showFirstFrame = () => {
-      try {
-        if (v.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-          v.currentTime = 0.01;
-        }
-      } catch {
-        /* ignore seek errors */
-      }
-    };
-
-    v.addEventListener("loadeddata", showFirstFrame, { once: true });
-    return () => v.removeEventListener("loadeddata", showFirstFrame);
-  }, [src]);
-
+export function GalleryVideo({ src, label }: { src: string; label: string }) {
+  const poster = `/images/gallery/video-posters/${src.split("/").pop()?.replace(/\.mp4$/, ".jpg")}`;
   return (
     <video
-      ref={ref}
-      className="aspect-video h-full w-full object-cover"
+      className="h-full w-full object-contain"
+      aria-label={label}
+      poster={poster}
       controls
       playsInline
       preload="none"

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { GalleryVideo } from "@/components/GalleryVideo";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { Reveal } from "@/components/Reveal";
 import { getMessages, isLocale } from "@/lib/i18n";
@@ -49,17 +48,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
     </section>
     <section className="garden-block garden-block-sage py-10 md:py-14" aria-label={t.gallery.title}>
       <div className="relative z-10 mx-auto max-w-6xl px-4 md:px-6">
-        <PhotoGallery photos={galleryPhotos} locale={locale} />
-      </div>
-    </section>
-    <section className="garden-block garden-block-cream py-12 md:py-16">
-      <div className="relative z-10 mx-auto max-w-6xl px-4 md:px-6">
-        <details className="rounded-3xl border border-brand/15 bg-white/60 p-5 md:p-8">
-          <summary className="cursor-pointer text-xl font-bold text-brand md:text-2xl">{t.gallery.videoNote}</summary>
-          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {videos.map(src => <div key={src} className="overflow-hidden rounded-2xl bg-black"><GalleryVideo src={src} /></div>)}
-          </div>
-        </details>
+        <PhotoGallery photos={galleryPhotos} videos={videos} locale={locale} />
       </div>
     </section>
     <section className="garden-block garden-block-forest py-16 md:py-24">
