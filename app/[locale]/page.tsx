@@ -162,10 +162,10 @@ export default async function HomePage({
         ]}
       />
 
-      <WinterMaintenance locale={locale} />
+      <HomeLandscaping locale={locale} />
       <GardenLighting locale={locale} />
       <GardenIrrigation locale={locale} />
-      <HomeLandscaping locale={locale} />
+      <WinterMaintenance locale={locale} />
       {locale === "bg" && <HomeCalculatorCta />}
 
       {/* ── Features / Why Us ── */}
