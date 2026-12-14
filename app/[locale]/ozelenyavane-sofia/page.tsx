@@ -1,3 +1,4 @@
+import { serviceOverride } from "@/lib/cms/public";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,15 +22,16 @@ export async function generateMetadata({
   const { locale } = await params;
   if (locale !== "bg") return {};
 
+  const seo = await serviceOverride("landscaping");
   return {
-    title: { absolute: title },
-    description,
+    title: { absolute: seo?.seoTitle || title },
+    description: seo?.seoDescription || description,
     alternates: { canonical: pageUrl },
     openGraph: {
       type: "website",
       url: pageUrl,
       title,
-      description,
+      description: seo?.seoDescription || description,
       locale: "bg_BG",
       siteName: "BG Green Yard",
       images: [
@@ -112,6 +114,7 @@ export default async function LandscapingSofiaPage({
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  const managed = await serviceOverride("landscaping");
   const contact = await cmsContacts("bg");
   const phoneDisplay = contact.phoneDisplay;
   const phoneTel = contact.phoneTel;
@@ -154,13 +157,17 @@ export default async function LandscapingSofiaPage({
               София
             </span>
             <h1 className="mt-5 text-4xl font-bold tracking-tight text-foreground md:text-5xl">
-              Озеленяване в София
+              {managed?.title || "Озеленяване в София"}
             </h1>
             <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted">
-              BG Green Yard предлага професионално озеленяване за частни
-              дворове, жилищни комплекси и бизнес обекти в София. Работим от
-              първоначалната подготовка на терена до дългосрочната грижа за
-              зелените площи.
+              {managed?.description || (
+                <>
+                  BG Green Yard предлага професионално озеленяване за частни
+                  дворове, жилищни комплекси и бизнес обекти в София. Работим от
+                  първоначалната подготовка на терена до дългосрочната грижа за
+                  зелените площи.
+                </>
+              )}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -247,7 +254,11 @@ export default async function LandscapingSofiaPage({
           <Reveal>
             <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface shadow-lg">
               <Image
-                src="/images/gallery/ozelenyavane-gradina-sofia-02.jpg"
+                src={
+                  managed?.image ||
+                  "/images/gallery/ozelenyavane-gradina-sofia-02.jpg"
+                }
+                unoptimized={Boolean(managed?.image?.startsWith("/media/"))}
                 alt="Озеленяване на градина в София от BG Green Yard"
                 fill
                 className="object-cover"

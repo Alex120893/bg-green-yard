@@ -37,8 +37,7 @@ The app never trusts a role from browser state or user-editable Auth metadata.
   Text is plain paragraphs, not executable HTML. Save unpublished for a draft.
 - Services: change visibility/order on homepage and service discovery page.
   Existing cards keep their templates. New services have a page at
-  `/{locale}/services/{slug}`. Existing specialist SEO pages are preserved; their
-  detailed editorial content is not replaced by the service-card editor.
+  `/{locale}/services/{slug}`. Existing specialist SEO pages keep their templates; the matching service editor controls their lead title/description, selected image and explicit SEO fields. Detailed legacy editorial paragraphs remain in their original templates.
 - Inquiries: contact/calculator submissions are stored server-side in addition
   to existing email notifications. Search by customer/contact/service and filter
   or change status. Historical email messages are NOT retrospectively imported.
