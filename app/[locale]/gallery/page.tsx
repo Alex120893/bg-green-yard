@@ -66,7 +66,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
       <div className="relative z-10 mx-auto max-w-3xl px-4 text-center md:px-6">
         <h2 className="text-3xl font-bold tracking-tight md:text-4xl">{g.cta}</h2>
         <p className="mx-auto mt-5 max-w-xl text-lg text-white/80">{g.ctaBody}</p>
-        <Link href={`/${locale}/contact`} className="mt-8 inline-flex min-h-12 items-center gap-5 rounded-full bg-[#faf8e9] px-8 py-4 font-bold text-brand transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{g.quote}<span aria-hidden="true">↗</span></Link>
+        <Link href={`/${locale}/contact`} className="mt-8 inline-flex min-h-12 items-center gap-5 rounded-full bg-[#faf8e9] px-8 py-4 font-bold text-brand transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{g.quote}<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M6 18 18 6M6 6h12v12" /></svg></Link>
       </div>
     </section>
   </>;
