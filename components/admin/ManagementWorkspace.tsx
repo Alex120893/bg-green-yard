@@ -12,6 +12,8 @@ import { CONTACT } from "@/lib/contact";
 import { getMessages } from "@/lib/i18n";
 import type { CmsDocument, CmsMedia } from "@/lib/cms/model";
 import styles from "./admin.module.css";
+import { usePreviewDialog } from "./usePreviewDialog";
+import { useUnsavedChanges, allowAdminNavigation } from "./useUnsavedChanges";
 export type AdminLanguage = "ru" | "bg";
 export const managementRequest = async (body?: unknown, action = "data") => {
   const r = await fetch(`/api/admin/manage?action=${action}`, {
@@ -506,6 +508,7 @@ export function ManagementWorkspace({
   media,
   documents,
   refreshParent,
+  initialKey,
 }: {
   section:
     "settings" | "homepage" | "calculator" | "control" | "seo" | "statistics";
@@ -513,18 +516,25 @@ export function ManagementWorkspace({
   media: CmsMedia[];
   documents: CmsDocument[];
   refreshParent: () => Promise<void>;
+  initialKey?: ConfigKey;
 }) {
   const t = (ru: string, bg: string) => (lang === "bg" ? bg : ru);
   const [state, setState] = useState<State | null>(null),
     [key, setKey] = useState<ConfigKey>(
-      section === "homepage"
-        ? "homepage"
-        : section === "calculator"
-          ? "calculator"
-          : section === "seo"
-            ? "seo"
-            : "contacts",
+      initialKey ||
+        (section === "homepage"
+          ? "homepage"
+          : section === "calculator"
+            ? "calculator"
+            : section === "seo"
+              ? "seo"
+              : "contacts"),
     );
+  const [baseline, setBaseline] = useState("");
+  const [frame, setFrame] = useState(false),
+    [frameDevice, setFrameDevice] = useState<"desktop" | "mobile">("desktop"),
+    [frameLocale, setFrameLocale] = useState<"bg" | "en">("bg");
+  usePreviewDialog(frame, () => setFrame(false));
   const [value, setValue] = useState<unknown>(null),
     [revision, setRevision] = useState<number | null>(null),
     [busy, setBusy] = useState(false),
@@ -587,10 +597,20 @@ export function ManagementWorkspace({
         youtube: contact.youtube,
         whatsapp: "",
       };
-    setValue(structuredClone(row?.draft || initial || {}));
+    const next = structuredClone(row?.draft || initial || {});
+    setValue(next);
+    setBaseline(JSON.stringify(next));
     setRevision(row?.revision ?? null);
     setPreview(false);
   }, [state, key, documents]);
+  const dirty = value !== null && baseline !== JSON.stringify(value);
+  useUnsavedChanges(
+    dirty,
+    t(
+      "Есть несохранённые изменения. Отменить их?",
+      "Има незапазени промени. Да се откажат ли?",
+    ),
+  );
   async function run(
     job: () => Promise<void>,
     success = t("Сохранено", "Запазено"),
@@ -928,7 +948,13 @@ export function ManagementWorkspace({
       <section className={styles.card}>
         <div className={styles.settingCards}>
           {settingsKeys.map((k) => (
-            <button key={k} aria-pressed={key === k} onClick={() => setKey(k)}>
+            <button
+              key={k}
+              aria-pressed={key === k}
+              onClick={() => {
+                if (allowAdminNavigation()) setKey(k);
+              }}
+            >
               {fieldName(k, lang)}
             </button>
           ))}
@@ -994,6 +1020,59 @@ export function ManagementWorkspace({
             "Запазването на чернова не променя сайта. „Публикувай“ прилага настройките.",
           )}
         </p>
+        <details className={styles.publicationTimeline}>
+          <summary>
+            {t(
+              "История сохранений и публикаций",
+              "История на запазванията и публикациите",
+            )}
+          </summary>
+          {state.configurations
+            .filter((c) => c.key === key)
+            .map((c) => (
+              <div key={c.id}>
+                <p>
+                  {t("Версия настроек", "Версия на настройките")}: {c.revision}{" "}
+                  · {t("Последнее сохранение", "Последно запазване")}:{" "}
+                  {new Date(c.updated_at).toLocaleString(
+                    lang === "bg" ? "bg-BG" : "ru-RU",
+                  )}
+                </p>
+                {state.audit
+                  .filter(
+                    (a) =>
+                      a.entity_table === "cms_configurations" &&
+                      a.entity_id === c.id &&
+                      a.changed_fields.some(
+                        (field) =>
+                          field === "published_at" || field === "published",
+                      ),
+                  )
+                  .map((a) => (
+                    <p key={a.id}>
+                      ● {t("Публикация", "Публикуване")} ·{" "}
+                      {new Date(a.created_at).toLocaleString(
+                        lang === "bg" ? "bg-BG" : "ru-RU",
+                      )}
+                    </p>
+                  ))}
+                <p>
+                  {t(
+                    "Восстановление предыдущих версий находится в разделе «Контроль и восстановление».",
+                    "Възстановяването на предишни версии е в „Контрол и възстановяване“.",
+                  )}
+                </p>
+              </div>
+            ))}
+          {!state.configurations.some((c) => c.key === key) && (
+            <p>
+              {t(
+                "Эти настройки ещё не сохранялись.",
+                "Тези настройки още не са запазвани.",
+              )}
+            </p>
+          )}
+        </details>
         {key === "homepage" && home ? (
           <>
             <p>
@@ -1022,6 +1101,25 @@ export function ManagementWorkspace({
                     move(from, i);
                 }}
               >
+                <div className={styles.blockThumbnail} aria-hidden="true">
+                  {block.image ? (
+                    <img src={block.image} alt="" />
+                  ) : (
+                    <div
+                      className={`${styles.blockWireframe} ${styles[`wire-${block.type}`] || ""}`}
+                    >
+                      <span />
+                      <span />
+                      <span />
+                    </div>
+                  )}
+                  <span className={styles.blockType}>
+                    {fieldName(block.type, lang)}
+                  </span>
+                  <span className={styles.blockVisibility}>
+                    {block.visible ? "●" : "○"}
+                  </span>
+                </div>
                 <div className={styles.row}>
                   <strong>{fieldName(block.type, lang)}</strong>
                   <div className={styles.actions}>
@@ -1140,7 +1238,14 @@ export function ManagementWorkspace({
             media={media}
           />
         )}
-        <div className={styles.actions}>
+        <div className={styles.editorDock}>
+          <span className={styles.saveState} role="status">
+            {busy
+              ? t("Сохранение…", "Запазване…")
+              : dirty
+                ? t("Не сохранено", "Незапазено")
+                : t("Изменений нет", "Няма промени")}
+          </span>
           <button
             disabled={busy}
             onClick={() =>
@@ -1167,11 +1272,7 @@ export function ManagementWorkspace({
                 run(
                   async () => {
                     await save(false);
-                    window.open(
-                      "/bg?cms-preview=homepage",
-                      "_blank",
-                      "noopener",
-                    );
+                    setFrame(true);
                   },
                   t("Предпросмотр черновика открыт", "Прегледът е отворен"),
                 )
@@ -1200,13 +1301,87 @@ export function ManagementWorkspace({
           </div>
         )}
       </section>
+      {frame && (
+        <div
+          className={styles.previewOverlay}
+          data-preview-dialog
+          data-top-preview
+          role="dialog"
+          aria-modal="true"
+          aria-label={t(
+            "Предпросмотр главной страницы",
+            "Преглед на началната страница",
+          )}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setFrame(false);
+          }}
+        >
+          <div className={styles.previewWindow}>
+            <header>
+              <h2>
+                {t(
+                  "Черновик главной страницы",
+                  "Чернова на началната страница",
+                )}
+              </h2>
+              <div className={styles.actions}>
+                <button
+                  aria-pressed={frameDevice === "desktop"}
+                  onClick={() => setFrameDevice("desktop")}
+                >
+                  {t("Компьютер", "Компютър")}
+                </button>
+                <button
+                  aria-pressed={frameDevice === "mobile"}
+                  onClick={() => setFrameDevice("mobile")}
+                >
+                  {t("Телефон", "Телефон")}
+                </button>
+                <select
+                  aria-label="BG / EN"
+                  value={frameLocale}
+                  onChange={(e) =>
+                    setFrameLocale(e.target.value as "bg" | "en")
+                  }
+                >
+                  <option value="bg">BG</option>
+                  <option value="en">EN</option>
+                </select>
+                <button onClick={() => setFrame(false)}>
+                  {t("Закрыть", "Затвори")} ×
+                </button>
+              </div>
+            </header>
+            <p className={styles.previewHint}>
+              {t(
+                "Это сохранённый черновик, доступный только администратору. Публикация выполняется отдельно.",
+                "Това е запазена чернова, достъпна само за администратора. Публикуването е отделно действие.",
+              )}
+            </p>
+            <div className={styles.previewCanvas}>
+              <iframe
+                title={t(
+                  "Сайт — предпросмотр черновика",
+                  "Сайт — преглед на чернова",
+                )}
+                key={`${frameDevice}-${frameLocale}`}
+                src={`/${frameLocale}?cms-preview=homepage`}
+                style={{
+                  width: frameDevice === "mobile" ? 390 : 1140,
+                  maxWidth: "none",
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
       {section === "settings" && (
         <section className={styles.card}>
-          <h2>{t("Уведомления и интеграции", "Известия и интеграции")}</h2>
+          <h2>{t("Уведомления и доступ", "Известия и достъп")}</h2>
           <p>
             {t(
-              "Новые заявки проверяются в панели автоматически каждые 60 секунд. Email-уведомления используют существующий серверный Resend. Получатель email и секреты изменяются владельцем в защищённых переменных Vercel. Доступ Google к статистике пока не подключён.",
-              "Новите запитвания се проверяват автоматично на всеки 60 секунди. Email известията използват съществуващия Resend. Получателят и тайните ключове се задават в защитените променливи на Vercel. Достъпът до Google статистика не е свързан.",
+              "Заявки сохраняются в разделе клиентов. Уведомления внутри панели проверяются автоматически. Установка приложения и push доступны в обзоре; технические ключи не нужны для повседневной работы.",
+              "Запитванията се запазват в раздела за клиенти. Известията в панела се проверяват автоматично. Инсталирането и push са в прегледа; технически ключове не са нужни за ежедневната работа.",
             )}
           </p>
         </section>

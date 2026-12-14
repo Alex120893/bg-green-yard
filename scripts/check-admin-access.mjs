@@ -8,7 +8,7 @@ assert.ok(html.includes("Проверка доступа"));
 assert.ok(
   !html.includes("service_role") && !html.includes("SUPABASE_SECRET_KEY"),
 );
-for (const path of ["session", "data", "backup", "manage"]) {
+for (const path of ["session", "data", "backup", "manage", "push"]) {
   const r = await fetch(base + "/api/admin/" + path);
   assert.equal(r.status, 401, path);
   const body = await r.text();
@@ -18,6 +18,8 @@ for (const action of [
   "manage",
   "seed",
   "save",
+  "document-draft",
+  "push",
   "delete",
   "reorder",
   "upload",
