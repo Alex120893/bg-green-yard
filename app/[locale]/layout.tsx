@@ -1,19 +1,20 @@
+import { cmsMessages } from "@/lib/cms/messages";
+import { applyPageSeo } from "@/lib/cms/seo";
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/SiteShell";
 import { isLocale, type Locale } from "@/lib/i18n";
-import { getMessages } from "@/lib/i18n";
 import { PRODUCTION_SITE_ORIGIN, ogImageAbsoluteUrl } from "@/lib/site";
 
-export async function generateMetadata({
+async function originalPageMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale: loc } = await params;
   const locale = isLocale(loc) ? loc : "bg";
-  const t = getMessages(locale);
+  const t = await cmsMessages(locale);
   const pageUrl = `${PRODUCTION_SITE_ORIGIN}/${locale}`;
 
   return {
@@ -57,4 +58,10 @@ export default async function LocaleLayout({
   if (!isLocale(loc)) notFound();
 
   return <SiteShell locale={loc as Locale}>{children}</SiteShell>;
+}
+
+export async function generateMetadata(
+  ...args: Parameters<typeof originalPageMetadata>
+): Promise<Metadata> {
+  return applyPageSeo(await originalPageMetadata(...args));
 }

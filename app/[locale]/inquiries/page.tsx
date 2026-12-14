@@ -1,3 +1,4 @@
+import { applyPageSeo } from "@/lib/cms/seo";
 import type { Metadata } from "next";
 import { InquiriesList } from "@/components/InquiriesList";
 import { getChatInquiries } from "@/lib/chatInquiries";
@@ -7,7 +8,7 @@ import { PRODUCTION_SITE_ORIGIN } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({
+async function originalPageMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -40,7 +41,8 @@ export default async function InquiriesPage({
     ? {
         eyebrow: "Съвети от BG Green Yard",
         title: "Въпроси за градини и растения",
-        subtitle: "Практични въпроси и отговори за растения, тревни площи и поливни системи.",
+        subtitle:
+          "Практични въпроси и отговори за растения, тревни площи и поливни системи.",
         calculator: "Към ценовия калкулатор",
         question: "Въпрос",
         answer: "Отговор",
@@ -66,8 +68,12 @@ export default async function InquiriesPage({
     <main>
       <section className="garden-block garden-block-cream bg-white py-16 md:py-24">
         <div className="mx-auto max-w-4xl px-4 md:px-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand">{copy.eyebrow}</p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight text-foreground md:text-5xl">{copy.title}</h1>
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand">
+            {copy.eyebrow}
+          </p>
+          <h1 className="mt-3 text-4xl font-bold tracking-tight text-foreground md:text-5xl">
+            {copy.title}
+          </h1>
           <p className="mt-4 max-w-2xl text-lg text-muted">{copy.subtitle}</p>
         </div>
       </section>
@@ -85,4 +91,10 @@ export default async function InquiriesPage({
       </section>
     </main>
   );
+}
+
+export async function generateMetadata(
+  ...args: Parameters<typeof originalPageMetadata>
+): Promise<Metadata> {
+  return applyPageSeo(await originalPageMetadata(...args));
 }

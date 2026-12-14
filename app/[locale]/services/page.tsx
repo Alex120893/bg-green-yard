@@ -1,3 +1,4 @@
+import { applyPageSeo } from "@/lib/cms/seo";
 import Image from "next/image";
 import { publicContent, localized } from "@/lib/cms/public";
 import { cmsMessages } from "@/lib/cms/messages";
@@ -10,7 +11,7 @@ import type { Locale } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n";
 import { PRODUCTION_SITE_ORIGIN } from "@/lib/site";
 
-export async function generateMetadata({
+async function originalPageMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -317,4 +318,10 @@ export default async function ServicesPage({
       </section>
     </>
   );
+}
+
+export async function generateMetadata(
+  ...args: Parameters<typeof originalPageMetadata>
+): Promise<Metadata> {
+  return applyPageSeo(await originalPageMetadata(...args));
 }

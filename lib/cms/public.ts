@@ -32,8 +32,10 @@ export const publicContent = cache(async () => {
     if (docs.error || media.error || categories.error)
       throw new Error("CMS read unavailable");
     return {
-      documents: docs.data as CmsDocument[],
-      media: media.data as CmsMedia[],
+      documents: docs.data.map((d) =>
+        d.deleted_at ? { ...d, published: false } : d,
+      ) as CmsDocument[],
+      media: media.data.filter((m) => !m.deleted_at) as CmsMedia[],
       categories: categories.data as Category[],
     };
   } catch {

@@ -1,3 +1,4 @@
+import { applyPageSeo } from "@/lib/cms/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -17,7 +18,7 @@ async function get(params: Promise<{ locale: string; slug: string }>) {
   if (!c.title) notFound();
   return { locale, doc, c };
 }
-export async function generateMetadata({
+async function originalPageMetadata({
   params,
 }: {
   params: Promise<{ locale: string; slug: string }>;
@@ -72,4 +73,10 @@ export default async function Service({
       </div>
     </article>
   );
+}
+
+export async function generateMetadata(
+  ...args: Parameters<typeof originalPageMetadata>
+): Promise<Metadata> {
+  return applyPageSeo(await originalPageMetadata(...args));
 }

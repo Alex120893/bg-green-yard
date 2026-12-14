@@ -1,5 +1,6 @@
 "use client";
 
+import { sendSiteEvent } from "./CmsAnalyticsEvents";
 import { useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import type { Messages } from "@/lib/i18n";
@@ -69,6 +70,7 @@ export function ContactForm({
         type: "customer_action",
       });
       setSent(true);
+      sendSiteEvent("generate_lead", { source: "contact" });
       form.reset();
     } catch {
       setError(contact.formError);
@@ -83,7 +85,9 @@ export function ContactForm({
         className="rounded-2xl border border-brand-soft bg-brand-soft/40 px-6 py-10 text-center"
         role="status"
       >
-        <p className="text-lg font-medium text-brand-dark">{contact.formSuccess}</p>
+        <p className="text-lg font-medium text-brand-dark">
+          {contact.formSuccess}
+        </p>
       </div>
     );
   }
@@ -117,7 +121,10 @@ export function ContactForm({
       </div>
       <div className="grid gap-2 md:grid-cols-2 md:gap-4">
         <div className="grid gap-2">
-          <label htmlFor="email" className="text-sm font-semibold text-foreground">
+          <label
+            htmlFor="email"
+            className="text-sm font-semibold text-foreground"
+          >
             {contact.formEmail} *
           </label>
           <input
@@ -131,7 +138,10 @@ export function ContactForm({
           />
         </div>
         <div className="grid gap-2">
-          <label htmlFor="phone" className="text-sm font-semibold text-foreground">
+          <label
+            htmlFor="phone"
+            className="text-sm font-semibold text-foreground"
+          >
             {contact.formPhone} *
           </label>
           <input
@@ -146,7 +156,10 @@ export function ContactForm({
         </div>
       </div>
       <div className="grid gap-2">
-        <label htmlFor="service" className="text-sm font-semibold text-foreground">
+        <label
+          htmlFor="service"
+          className="text-sm font-semibold text-foreground"
+        >
           {contact.formService}
         </label>
         <select
@@ -167,7 +180,10 @@ export function ContactForm({
         </select>
       </div>
       <div className="grid gap-2">
-        <label htmlFor="message" className="text-sm font-semibold text-foreground">
+        <label
+          htmlFor="message"
+          className="text-sm font-semibold text-foreground"
+        >
           {contact.formMessage}
         </label>
         <textarea

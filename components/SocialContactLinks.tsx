@@ -113,6 +113,15 @@ export function SocialContactLinks({
 }) {
   const CONTACT = useContacts();
   const additionalSocialLinks = [
+    ...(CONTACT.whatsapp
+      ? [
+          {
+            href: CONTACT.whatsapp,
+            label: "WhatsApp — BG Green Yard",
+            Icon: PhoneIcon,
+          },
+        ]
+      : []),
     { href: CONTACT.tiktok, label: "TikTok — BG Green Yard", Icon: TikTokIcon },
     {
       href: CONTACT.youtube,

@@ -8,13 +8,14 @@ assert.ok(html.includes("Проверка доступа"));
 assert.ok(
   !html.includes("service_role") && !html.includes("SUPABASE_SECRET_KEY"),
 );
-for (const path of ["session", "data", "backup"]) {
+for (const path of ["session", "data", "backup", "manage"]) {
   const r = await fetch(base + "/api/admin/" + path);
   assert.equal(r.status, 401, path);
   const body = await r.text();
   assert.ok(!body.includes("inquiries") && !body.includes("source_path"));
 }
 for (const action of [
+  "manage",
   "seed",
   "save",
   "delete",

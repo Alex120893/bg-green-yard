@@ -1,5 +1,6 @@
 "use client";
 
+import { useAppearance } from "./CmsContactContext";
 import { useSyncExternalStore } from "react";
 import { isWinterSeason } from "@/lib/winter-season";
 
@@ -20,5 +21,11 @@ const getSnapshot = () => isWinterSeason();
 const getServerSnapshot = () => false;
 
 export function useWinterSeason() {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const automatic = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
+  const { season } = useAppearance();
+  return season === "winter" ? true : season === "off" ? false : automatic;
 }

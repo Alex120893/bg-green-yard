@@ -1,3 +1,4 @@
+import { applyPageSeo } from "@/lib/cms/seo";
 import { cmsMessages } from "@/lib/cms/messages";
 import { isContactService } from "@/lib/contact-services";
 import type { Metadata } from "next";
@@ -12,7 +13,7 @@ import { PRODUCTION_SITE_ORIGIN } from "@/lib/site";
 const MAP_EMBED =
   "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d11733.123!2d23.3219!3d42.6977!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40aa8682cb317bf5%3A0x400a01269bf2e60!2z0KHQvtGE0YLRgywg0JHQu9C10LbQsNC90LjQuSDQsNC80LXQvdC40YbQsNGC0LXQuw!5e0!3m2!1sbg!2sbg!4v1700000000000!5m2!1sbg!2sbg";
 
-export async function generateMetadata({
+async function originalPageMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -193,4 +194,10 @@ export default async function ContactPage({
       </section>
     </>
   );
+}
+
+export async function generateMetadata(
+  ...args: Parameters<typeof originalPageMetadata>
+): Promise<Metadata> {
+  return applyPageSeo(await originalPageMetadata(...args));
 }

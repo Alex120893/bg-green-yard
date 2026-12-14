@@ -1,3 +1,4 @@
+import { applyPageSeo } from "@/lib/cms/seo";
 import { serviceOverride } from "@/lib/cms/public";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,7 +15,7 @@ const title =
 const description =
   "Професионално озеленяване в София — изграждане и поддръжка на градини, тревни площи, декоративни растения и поливни системи. Поискайте оферта.";
 
-export async function generateMetadata({
+async function originalPageMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -353,4 +354,10 @@ export default async function LandscapingSofiaPage({
       </section>
     </>
   );
+}
+
+export async function generateMetadata(
+  ...args: Parameters<typeof originalPageMetadata>
+): Promise<Metadata> {
+  return applyPageSeo(await originalPageMetadata(...args));
 }

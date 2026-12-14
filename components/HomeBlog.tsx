@@ -1,10 +1,23 @@
+import type { Locale } from "@/lib/i18n";
 import Image from "next/image";
 import Link from "next/link";
 import { cmsPosts } from "@/lib/cms/public";
 
-export async function HomeBlog() {
-  const latest = (await cmsPosts("bg")).slice(0, 3);
+export async function HomeBlog({
+  content,
+  locale = "bg",
+}: {
+  locale?: Locale;
+  content?: {
+    title: string;
+    description: string;
+    button: string;
+    href: string;
+  };
+} = {}) {
+  const latest = (await cmsPosts(locale)).slice(0, 3);
 
+  if (!latest.length) return null;
   return (
     <section
       aria-labelledby="home-blog-title"
@@ -15,11 +28,14 @@ export async function HomeBlog() {
           id="home-blog-title"
           className="text-3xl font-bold tracking-tight text-foreground md:text-4xl"
         >
-          Блог за градини и сезонна поддръжка
+          {content?.title ||
+            (locale === "bg"
+              ? "Блог за градини и сезонна поддръжка"
+              : "Garden care and landscaping blog")}
         </h2>
         <p className="mt-4 text-lg leading-relaxed text-muted">
-          Професионален поглед към снегопочистването, зимната поддръжка и
-          грижата за зелените пространства в София — през всеки сезон.
+          {content?.description ||
+            "Професионален поглед към снегопочистването, зимната поддръжка и грижата за зелените пространства в София — през всеки сезон."}
         </p>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {latest.map((post) => (
@@ -50,7 +66,7 @@ export async function HomeBlog() {
                 </time>
                 <h3 className="mt-3 break-words text-xl font-bold leading-snug">
                   <Link
-                    href={`/bg/blog/${post.slug}`}
+                    href={`/${locale}/blog/${post.slug}`}
                     className="hover:text-brand"
                   >
                     {post.title}
@@ -60,7 +76,7 @@ export async function HomeBlog() {
                   {post.description}
                 </p>
                 <Link
-                  href={`/bg/blog/${post.slug}`}
+                  href={`/${locale}/blog/${post.slug}`}
                   aria-label={`Прочети повече: ${post.title}`}
                   className="mt-auto inline-flex min-h-11 items-center self-start font-semibold text-brand hover:underline"
                 >
@@ -72,7 +88,7 @@ export async function HomeBlog() {
         </div>
         <div className="mt-8 text-center">
           <Link
-            href="/bg/blog"
+            href={content?.href || `/${locale}/blog`}
             className="garden-button min-h-12 w-full !text-base sm:w-auto"
           >
             Всички статии

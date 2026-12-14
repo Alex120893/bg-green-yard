@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- CMS promotional image */
 
 import Link from "next/link";
 import styles from "./DiscountGiftPopup.module.css";
@@ -24,6 +25,18 @@ export function DiscountGiftPopup({
   content?: Record<string, string>;
 }) {
   const [opened, setOpened] = useState(false);
+  const [expired, setExpired] = useState(false);
+  useEffect(() => {
+    if (!content?.end) return;
+    const expires = Date.parse(content.end);
+    if (!Number.isFinite(expires)) return;
+    const check = () => {
+      if (Date.now() >= expires) setExpired(true);
+    };
+    const timer = setInterval(check, 1000);
+    check();
+    return () => clearInterval(timer);
+  }, [content?.end]);
 
   useEffect(() => {
     if (hasSeenOffer()) return;
@@ -42,7 +55,7 @@ export function DiscountGiftPopup({
     return () => window.clearTimeout(timer);
   }, []);
 
-  if (!opened) return null;
+  if (!opened || expired) return null;
 
   return (
     <div
@@ -62,7 +75,9 @@ export function DiscountGiftPopup({
           ×
         </button>
         <div className={styles.header}>
-          <div className={styles.badge}>−{pricing.discount.percent}%</div>
+          <div className={styles.badge}>
+            −{content?.percent || pricing.discount.percent}%
+          </div>
           <p className={styles.eyebrow}>Подарък за Вашата градина</p>
           <h2 id="discount-gift-title" className={styles.title}>
             {content?.title || (
@@ -75,6 +90,13 @@ export function DiscountGiftPopup({
           </h2>
         </div>
         <div className={styles.body}>
+          {content?.image && (
+            <img
+              src={content.image}
+              alt={content.title || ""}
+              className="mb-4 max-h-48 w-full rounded-xl object-contain"
+            />
+          )}
           <p id="discount-gift-description" className={styles.copy}>
             {content?.description || (
               <>

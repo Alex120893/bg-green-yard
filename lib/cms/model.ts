@@ -55,6 +55,7 @@ export const documentSchema = z.object({
 });
 export type CmsDocument = z.infer<typeof documentSchema> & {
   id: string;
+  deleted_at?: string | null;
   created_at?: string;
   updated_at?: string;
 };
@@ -68,6 +69,8 @@ export const mediaSchema = z.object({
   published: z.boolean(),
   featured_home: z.boolean(),
   sort_order: z.number().int().min(0).max(100000),
+  alt_bg: z.string().max(1000).default(""),
+  alt_en: z.string().max(1000).default(""),
   poster_path: safePath.nullable().default(null),
 });
 export type CmsMedia = z.infer<typeof mediaSchema> & {
@@ -76,6 +79,7 @@ export type CmsMedia = z.infer<typeof mediaSchema> & {
   storage_path: string | null;
   width: number | null;
   height: number | null;
+  deleted_at?: string | null;
   created_at?: string;
 };
 export type Category = {

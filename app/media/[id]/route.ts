@@ -13,7 +13,7 @@ export async function GET(
     const db = systemClient();
     const r = await db
       .from("cms_media")
-      .select("published,storage_path,kind")
+      .select("published,storage_path,kind,deleted_at")
       .eq("id", id)
       .single();
     if (
@@ -22,7 +22,7 @@ export async function GET(
         !new URL(_request.url).searchParams.has("poster"))
     )
       return new NextResponse(null, { status: 404 });
-    if (!r.data.published) {
+    if (!r.data.published || r.data.deleted_at) {
       try {
         await requireAdmin();
       } catch {
