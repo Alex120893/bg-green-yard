@@ -1,0 +1,27 @@
+.gallery { position: relative; }
+.filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 30px; }
+.filter { border: 1px solid #1a4d2e30; border-radius: 999px; padding: 11px 20px; background: #fffdf6; color: var(--brand); font-size: .875rem; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; min-height: 44px; }
+.filter:hover { background: #e6eddf; }
+.filter[aria-pressed="true"] { background: var(--brand); color: #fffdf6; box-shadow: 0 4px 15px #1a4d2e20; }
+.summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 22px; color: var(--muted); font-size: .875rem; }
+.summary p:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.photo { display: block; position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 20px; background: #dfe7d9; box-shadow: 0 6px 24px #173c2010; isolation: isolate; animation: arrive .45s both; }
+.image { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.65,.3,1); }
+.shade { position: absolute; inset: 0; background: linear-gradient(transparent 45%, #061d12a3); opacity: .75; transition: opacity .3s; }
+.photo:hover .image, .photo:focus-visible .image { transform: scale(1.065); }
+.photo:hover .shade { opacity: 1; }
+.magnifier { position: absolute; right: 14px; top: 14px; display: grid; place-items: center; width: 38px; height: 38px; background: #fffdf6ed; border-radius: 50%; color: var(--brand); transition: transform .3s; }
+.magnifier svg { width: 20px; height: 20px; }
+.photo:hover .magnifier { transform: scale(1.08); }
+.caption { position: absolute; bottom: 18px; left: 18px; right: 12px; color: white; font-size: .875rem; font-weight: 600; }
+.loadMore { display: flex; justify-content: center; margin-top: 36px; }
+.loadMore button { display: flex; align-items: center; gap: 24px; padding: 15px 25px; border: 1px solid var(--brand); border-radius: 999px; background: var(--brand); color: #fffdf6; font-weight: 600; cursor: pointer; transition: background .2s; }
+.loadMore button:hover { background: var(--brand-dark); }
+.empty { border: 1px dashed #1a4d2e40; border-radius: 20px; padding: 60px 24px; text-align: center; color: var(--brand); background: #fffdf6; }
+.gallery :is(a, button):focus-visible { outline: 3px solid #aa7d28; outline-offset: 4px; }
+@keyframes arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@media (min-width: 768px) { .grid { gap: 22px; } .photo { border-radius: 28px; } }
+@media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .filters { gap: 7px; } .filter { padding: 9px 13px; font-size: .8rem; } .summary { font-size: .75rem; align-items: flex-start; } .caption { font-size: .7rem; bottom: 12px; left: 12px; } .magnifier { width: 30px; height: 30px; top: 10px; right: 10px; } .magnifier svg { width: 17px; height: 17px; } }
+@media (prefers-reduced-motion: reduce) { .gallery *, .gallery *::before, .gallery *::after { animation: none; transition: none; } }

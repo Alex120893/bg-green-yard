@@ -1,0 +1,106 @@
+"use client";
+
+import Image from "next/image";
+import PhotoSwipeLightbox from "photoswipe/lightbox";
+import { useEffect, useRef, useState } from "react";
+import type { Locale } from "@/lib/i18n";
+import { galleryCategories, galleryMessages, type GalleryCategory, type GalleryPhoto } from "@/lib/gallery";
+import "photoswipe/style.css";
+import styles from "./PhotoGallery.module.css";
+
+export function PhotoGallery({ photos, locale, preview = false }: { photos: GalleryPhoto[]; locale: Locale; preview?: boolean }) {
+  const t = galleryMessages[locale];
+  const [category, setCategory] = useState<GalleryCategory>("all");
+  const [limit, setLimit] = useState(6);
+  const grid = useRef<HTMLDivElement>(null);
+  const filtered = photos.filter(photo => category === "all" || photo.categories.includes(category));
+  const visible = preview ? filtered : filtered.slice(0, limit);
+
+  useEffect(() => {
+    if (!grid.current) return;
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: grid.current,
+      children: "a[data-pswp-width]",
+      pswpModule: () => import("photoswipe"),
+      bgOpacity: 0.97,
+      initialZoomLevel: "fit",
+      pinchToClose: false,
+      padding: { top: 64, bottom: 32, left: 12, right: 12 },
+      showHideAnimationType: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "none" : "zoom",
+      closeTitle: t.close,
+      zoomTitle: t.zoom,
+      arrowPrevTitle: t.previous,
+      arrowNextTitle: t.next,
+      errorMsg: t.error,
+      indexIndicatorSep: " / ",
+    });
+    let scrollY = 0;
+    let previousOverflow = "";
+    let opened = false;
+    lightbox.on("beforeOpen", () => {
+      opened = true;
+      scrollY = window.scrollY;
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    });
+    lightbox.on("afterInit", () => {
+      const element = lightbox.pswp?.element;
+      element?.setAttribute("aria-label", t.dialog);
+      element?.setAttribute("aria-modal", "true");
+      const counter = element?.querySelector(".pswp__counter");
+      counter?.setAttribute("role", "status");
+      counter?.setAttribute("aria-live", "polite");
+    });
+    lightbox.on("destroy", () => {
+      if (opened) {
+        document.body.style.overflow = previousOverflow;
+        window.scrollTo(0, scrollY);
+        opened = false;
+      }
+    });
+    lightbox.init();
+    return () => { lightbox.destroy(); };
+  }, [t]);
+
+  function loadMore() {
+    const firstNewPhoto = grid.current?.querySelectorAll<HTMLAnchorElement>("a[data-pswp-width]").length ?? 0;
+    setLimit(value => value + 6);
+    // Keep keyboard focus in the gallery when the last load-more button disappears.
+    requestAnimationFrame(() => {
+      grid.current?.querySelectorAll<HTMLAnchorElement>("a[data-pswp-width]")[firstNewPhoto]?.focus({ preventScroll: true });
+    });
+  }
+
+  return (
+    <div className={styles.gallery}>
+      {!preview && <>
+        <div className={styles.filters} role="group" aria-label={locale === "bg" ? "Категории снимки" : "Photo categories"}>
+          {galleryCategories.map(key => <button key={key} type="button" aria-pressed={category === key} onClick={() => { setCategory(key); setLimit(6); }} className={styles.filter}>{t.categories[key]}</button>)}
+        </div>
+        <div className={styles.summary}>
+          <p>{t.hint}</p>
+          <p role="status" aria-live="polite">{visible.length} / {filtered.length} {t.count}</p>
+        </div>
+      </>}
+      <div className={styles.grid} ref={grid}>
+        {visible.map((photo, i) => <a
+          key={`${category}-${photo.src}`}
+          href={photo.src}
+          data-pswp-width={photo.width}
+          data-pswp-height={photo.height}
+          data-cropped="true"
+          className={styles.photo}
+          aria-label={`${t.open}: ${photo.alt[locale]}`}
+          style={{ animationDelay: `${(i % 6) * 45}ms` }}
+        >
+          <Image src={photo.src} alt={photo.alt[locale]} width={photo.width} height={photo.height} sizes="(min-width: 1200px) 365px, (min-width: 1024px) 33vw, 50vw" className={styles.image} />
+          <span className={styles.shade} aria-hidden="true" />
+          <span className={styles.magnifier} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5M10.5 7.5v6m-3-3h6" /></svg></span>
+          <span className={styles.caption}>{t.categories[photo.categories[0]]}</span>
+        </a>)}
+      </div>
+      {!preview && filtered.length === 0 && <p className={styles.empty}>{t.empty}</p>}
+      {!preview && limit < filtered.length && <div className={styles.loadMore}><button type="button" onClick={loadMore}>{t.more}<span aria-hidden="true">＋</span></button></div>}
+    </div>
+  );
+}

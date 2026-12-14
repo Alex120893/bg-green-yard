@@ -29,7 +29,7 @@ export function GalleryVideo({ src }: { src: string }) {
       className="aspect-video h-full w-full object-cover"
       controls
       playsInline
-      preload="auto"
+      preload="none"
     >
       <source src={src} type="video/mp4" />
     </video>

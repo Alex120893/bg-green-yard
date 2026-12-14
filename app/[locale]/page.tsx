@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { PhotoGallery } from "@/components/PhotoGallery";
+import { galleryPhotos } from "@/lib/gallery";
 import { HomeCalculatorCta } from "@/components/HomeCalculatorCta";
 import { HomeBlog } from "@/components/HomeBlog";
 import Link from "next/link";
@@ -58,15 +60,6 @@ export default async function HomePage({
       gradient: "from-stone-50 to-slate-50",
       iconBg: "bg-stone-100 text-stone-700",
     },
-  ];
-
-  const galleryPhotos = [
-    { src: "/images/gallery/ozelenyavane-gradina-sofia-01.jpg", alt: "Озеленена градина в София", width: 960, height: 1280 },
-    { src: "/images/gallery/ozelenyavane-gradina-sofia-02.jpg", alt: "Зелена площ към градина в София", width: 960, height: 1280 },
-    { src: "/images/gallery/ozelenyavane-gradina-sofia-03.jpg", alt: "Озеленяване на външно пространство в София", width: 960, height: 1280 },
-    { src: "/images/gallery/ozelenyavane-gradina-sofia-04.jpg", alt: "Поддържана градина в София", width: 960, height: 1280 },
-    { src: "/images/gallery/ozelenyavane-gradina-sofia-05.jpg", alt: "Озеленен двор в София", width: 1319, height: 1979 },
-    { src: "/images/gallery/trevna-plosht-sofia.jpg", alt: "Поддържана тревна площ в София", width: 1140, height: 500 },
   ];
 
   const clients = [
@@ -238,22 +231,8 @@ export default async function HomePage({
             </div>
           </Reveal>
 
-          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {galleryPhotos.map((photo, i) => (
-              <Reveal key={photo.src} delayMs={(i % 3) * 60}>
-                <div className="group relative aspect-[4/3] overflow-hidden rounded-[32px] shadow-lg hover:shadow-xl transition-all duration-300">
-                  <Image
-                    src={photo.src}
-                    alt={photo.alt}
-                    width={photo.width}
-                    height={photo.height}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 50vw"
-                  />
-                  <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/15" />
-                </div>
-              </Reveal>
-            ))}
+          <div className="mt-10">
+            <PhotoGallery photos={galleryPhotos.slice(0, 6)} locale={locale} preview />
           </div>
         </div>
       </section>
