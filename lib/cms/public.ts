@@ -104,3 +104,35 @@ export async function recordInquiry(data: {
   if (r.error) throw new Error("Inquiry persistence unavailable");
   return true;
 }
+
+export async function serviceOverride(slug: string, locale: Locale = "bg") {
+  const { documents } = await publicContent();
+  const doc = documents.find(
+    (d) => d.kind === "service" && d.slug === slug && d.published,
+  );
+  if (!doc) return null;
+  const c = localized(doc, locale);
+  const defaults: Record<string, { title: string; image: string }> = {
+    landscaping: {
+      title: "Озеленяване",
+      image: "/images/gallery/ozelenyavane-gradina-sofia-01.jpg",
+    },
+    lighting: {
+      title: "Градинско осветление",
+      image: "/images/garden-lighting.webp",
+    },
+    irrigation: {
+      title: "Поливни системи",
+      image: "/images/gallery/trevna-plosht-sofia.jpg",
+    },
+    snow: { title: "Зимна поддръжка и снегопочистване", image: "/snow.jpg" },
+  };
+  return {
+    ...c,
+    title: c.title === defaults[slug]?.title ? "" : c.title,
+    image: c.image === defaults[slug]?.image ? "" : c.image,
+    seoTitle: locale === "bg" ? doc.seo_title_bg : doc.seo_title_en,
+    seoDescription:
+      locale === "bg" ? doc.seo_description_bg : doc.seo_description_en,
+  };
+}

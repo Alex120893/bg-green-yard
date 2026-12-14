@@ -1,3 +1,4 @@
+import { serviceOverride } from "@/lib/cms/public";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,7 +17,7 @@ const url = `${PRODUCTION_SITE_ORIGIN}/bg${lightingPath}`;
 const title = "Градинско осветление София | Осветление на дворове и алеи";
 const description =
   "Декоративно и функционално LED осветление за градини, дворове, алеи и тераси в София. Планиране и монтаж с индивидуална оферта след оглед от BG GREEN YARD.";
-export const metadata: Metadata = {
+const originalMetadata: Metadata = {
   title,
   description,
   alternates: { canonical: url },
@@ -42,6 +43,7 @@ export default async function LightingPage({
   params: Promise<{ locale: string }>;
 }) {
   if ((await params).locale !== "bg") notFound();
+  const managed = await serviceOverride("lighting");
   const CONTACT = await cmsContacts("bg");
   const schema = {
     "@context": "https://schema.org",
@@ -74,12 +76,17 @@ export default async function LightingPage({
               BG GREEN YARD · София
             </p>
             <h1 className="mt-3 text-4xl font-bold leading-tight tracking-tight md:text-5xl">
-              Осветление в градината и двора
+              {managed?.title || "Осветление в градината и двора"}
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-muted">
-              Светлина, която подчертава красотата на градината и Ви помага да
-              използвате двора с повече удобство вечер. Планираме декоративно и
-              функционално осветление според Вашето пространство.
+              {managed?.description || (
+                <>
+                  Светлина, която подчертава красотата на градината и Ви помага
+                  да използвате двора с повече удобство вечер. Планираме
+                  декоративно и функционално осветление според Вашето
+                  пространство.
+                </>
+              )}
             </p>
             <Link
               href="/bg/contact?service=lighting"
@@ -90,7 +97,8 @@ export default async function LightingPage({
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-xl">
             <Image
-              src={lightingImage}
+              src={managed?.image || lightingImage}
+              unoptimized={Boolean(managed?.image?.startsWith("/media/"))}
               alt="Вечерно осветление на алея, растения и тераса"
               fill
               priority
@@ -248,4 +256,26 @@ export default async function LightingPage({
       </section>
     </div>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const managed = await serviceOverride("lighting");
+  if (!managed?.seoTitle && !managed?.seoDescription) return originalMetadata;
+  const seoTitle = managed.seoTitle || title;
+  const seoDescription = managed.seoDescription || description;
+  return {
+    ...originalMetadata,
+    title: seoTitle,
+    description: seoDescription,
+    openGraph: {
+      ...originalMetadata.openGraph,
+      title: seoTitle,
+      description: seoDescription,
+    },
+    twitter: {
+      ...originalMetadata.twitter,
+      title: seoTitle,
+      description: seoDescription,
+    },
+  };
 }

@@ -1,3 +1,4 @@
+import { serviceOverride } from "@/lib/cms/public";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -18,7 +19,7 @@ const url = `${PRODUCTION_SITE_ORIGIN}/bg/polivni-sistemi-sofia`;
 const title = "Поливни системи София | Проектиране, монтаж и поддръжка";
 const description =
   "Автоматични поливни системи за градини и тревни площи в София. Капково напояване, разпръсквачи, настройка и ремонт. Индивидуална оферта след оглед.";
-export const metadata: Metadata = {
+const originalMetadata: Metadata = {
   title,
   description,
   alternates: { canonical: url },
@@ -44,6 +45,7 @@ export default async function IrrigationPage({
   params: Promise<{ locale: string }>;
 }) {
   if ((await params).locale !== "bg") notFound();
+  const managed = await serviceOverride("irrigation");
   const CONTACT = await cmsContacts("bg");
   const schema = {
     "@context": "https://schema.org",
@@ -76,12 +78,16 @@ export default async function IrrigationPage({
               BG GREEN YARD · София
             </p>
             <h1 className="mt-3 text-4xl font-bold leading-tight tracking-tight md:text-5xl">
-              Поливни системи София
+              {managed?.title || "Поливни системи София"}
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-muted">
-              Ефективно поливане за по-зелена градина. Проектираме, изграждаме и
-              поддържаме автоматични системи според терена, растенията и
-              водоизточника — за по-удобна ежедневна грижа.
+              {managed?.description || (
+                <>
+                  Ефективно поливане за по-зелена градина. Проектираме,
+                  изграждаме и поддържаме автоматични системи според терена,
+                  растенията и водоизточника — за по-удобна ежедневна грижа.
+                </>
+              )}
             </p>
             <Link
               href="/bg/contact?service=irrigation"
@@ -91,7 +97,18 @@ export default async function IrrigationPage({
             </Link>
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface shadow-xl">
-            <IrrigationVideo locale="bg" />
+            {managed?.image ? (
+              <Image
+                src={managed.image}
+                alt={managed.imageAlt || managed.title || "BG GREEN YARD"}
+                fill
+                sizes="100vw"
+                className="object-cover"
+                unoptimized={managed.image.startsWith("/media/")}
+              />
+            ) : (
+              <IrrigationVideo locale="bg" />
+            )}
           </div>
         </div>
       </section>
@@ -216,4 +233,26 @@ export default async function IrrigationPage({
       </section>
     </div>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const managed = await serviceOverride("irrigation");
+  if (!managed?.seoTitle && !managed?.seoDescription) return originalMetadata;
+  const seoTitle = managed.seoTitle || title;
+  const seoDescription = managed.seoDescription || description;
+  return {
+    ...originalMetadata,
+    title: seoTitle,
+    description: seoDescription,
+    openGraph: {
+      ...originalMetadata.openGraph,
+      title: seoTitle,
+      description: seoDescription,
+    },
+    twitter: {
+      ...originalMetadata.twitter,
+      title: seoTitle,
+      description: seoDescription,
+    },
+  };
 }

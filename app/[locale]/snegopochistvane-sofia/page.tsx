@@ -1,3 +1,4 @@
+import { serviceOverride } from "@/lib/cms/public";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,7 +15,7 @@ const title = "Снегопочистване София | Зимна поддр
 const description =
   "Механизирано и ръчно снегопочистване в София за комплекси, паркинги и алеи. Зимна поддръжка и обработка против заледяване. Индивидуална оферта след оглед.";
 
-export const metadata: Metadata = {
+const originalMetadata: Metadata = {
   title,
   description,
   alternates: { canonical: url },
@@ -62,6 +63,7 @@ export default async function Page({
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  const managed = await serviceOverride("snow");
   const CONTACT = await cmsContacts("bg");
   if ((await params).locale !== "bg") notFound();
   const structuredData = {
@@ -110,10 +112,12 @@ export default async function Page({
               BG GREEN YARD · Зимна грижа за София
             </p>
             <h1 id="snow-title" className={styles.h1}>
-              Снегопочистване София
+              {managed?.title || "Снегопочистване София"}
             </h1>
             <p className={styles.lead}>
-              Сигурният достъп започва с добра подготовка.
+              {managed?.description || (
+                <>Сигурният достъп започва с добра подготовка.</>
+              )}
             </p>
             <p className={styles.intro}>
               Механизирано и ръчно почистване на сняг за жилищни комплекси,
@@ -136,7 +140,18 @@ export default async function Page({
           </div>
           <figure className={styles.videoCard}>
             <div className={styles.videoFrame}>
-              <WinterVideo locale="bg" poster="/snow.jpg" />
+              {managed?.image ? (
+                <Image
+                  src={managed.image}
+                  alt={managed.imageAlt || managed.title || "BG GREEN YARD"}
+                  fill
+                  sizes="100vw"
+                  className="object-cover"
+                  unoptimized={managed.image.startsWith("/media/")}
+                />
+              ) : (
+                <WinterVideo locale="bg" poster="/snow.jpg" />
+              )}
             </div>
             <figcaption>Зимна поддръжка · BG GREEN YARD</figcaption>
           </figure>
@@ -298,4 +313,26 @@ export default async function Page({
       </section>
     </div>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const managed = await serviceOverride("snow");
+  if (!managed?.seoTitle && !managed?.seoDescription) return originalMetadata;
+  const seoTitle = managed.seoTitle || title;
+  const seoDescription = managed.seoDescription || description;
+  return {
+    ...originalMetadata,
+    title: seoTitle,
+    description: seoDescription,
+    openGraph: {
+      ...originalMetadata.openGraph,
+      title: seoTitle,
+      description: seoDescription,
+    },
+    twitter: {
+      ...originalMetadata.twitter,
+      title: seoTitle,
+      description: seoDescription,
+    },
+  };
 }
