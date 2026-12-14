@@ -1,4 +1,5 @@
 "use client";
+import { createVideoPoster } from "@/lib/cms/video-poster";
 import { prepareUpload, sendUpload } from "@/lib/cms/upload";
 /* eslint-disable @next/next/no-img-element -- private original media and object-URL upload previews */
 import { useEffect, useRef, useState } from "react";
@@ -242,6 +243,16 @@ export function AdminPanel() {
     previews.current = items.map((i) => i.url);
     setFiles(items);
   }
+  async function generatePoster(id: string, source: string) {
+    const blob = await createVideoPoster(source);
+    const ticket = await api("video-poster", { id });
+    await sendUpload(ticket.signedUrl, blob, setProgress);
+    return await api("video-poster", {
+      id,
+      complete: true,
+      version: ticket.version,
+    });
+  }
   async function upload() {
     for (const [i, item] of files.entries()) {
       const { file } = item;
@@ -283,6 +294,17 @@ export function AdminPanel() {
       try {
         await sendUpload(result.signedUrl, prepared, setProgress);
         try {
+          if (file.type === "video/mp4") {
+            setMessage(
+              `Создание обложки видео ${i + 1}/${files.length}: ${file.name}`,
+            );
+            const source = URL.createObjectURL(prepared);
+            try {
+              await generatePoster(result.media.id, source);
+            } finally {
+              URL.revokeObjectURL(source);
+            }
+          }
           if (result.thumbnailSignedUrl) {
             setMessage(
               `Создание миниатюры ${i + 1}/${files.length}: ${file.name}`,
@@ -319,7 +341,7 @@ export function AdminPanel() {
         } catch {
           // Original is already stored. A thumbnail failure must not delete it.
           setError(
-            "Оригинал сохранён как черновик, но миниатюра не создана. Будет показан оригинал.",
+            "Оригинал сохранён как черновик, но миниатюра или обложка не создана. Для видео повторите создание обложки в редакторе или выберите фото вручную.",
           );
         }
       } catch (e) {
@@ -379,6 +401,18 @@ export function AdminPanel() {
     };
     let size = 0;
     for (const [i, m] of data.media.entries()) {
+      const poster = m.poster_path?.match(
+        /^\/media\/([a-f0-9-]{36})\?poster=([a-f0-9-]{36})$/,
+      );
+      if (poster) {
+        const response = await fetch(m.poster_path!);
+        if (!response.ok)
+          throw new Error("Не удалось скачать обложку для копии");
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        size += bytes.length;
+        if (size > 150 * 1024 * 1024) throw new Error("Архив превышает 150 МБ");
+        archive[`media/${poster[1]}.${poster[2]}.poster.webp`] = bytes;
+      }
       if (!m.storage_path) continue;
       setMessage(`Резервное копирование файла ${i + 1}/${data.media.length}`);
       const { url } = await api("file", { id: m.id });
@@ -1139,6 +1173,29 @@ export function AdminPanel() {
                   ))}
                 </select>
               </label>
+              {media.kind === "video" && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    run(async () => {
+                      const { url } = await api("file", { id: media.id });
+                      const result = await generatePoster(media.id, url);
+                      setMedia({ ...media, poster_path: result.poster });
+                      await refresh();
+                    }, "Обложка создана из кадра видео")
+                  }
+                >
+                  Создать обложку из видео
+                </button>
+              )}
+              {media.kind === "video" && media.poster_path && (
+                <img
+                  className={styles.cover}
+                  src={media.poster_path}
+                  alt="Обложка видео"
+                />
+              )}
               {media.kind === "video" && (
                 <label>
                   Обложка видео

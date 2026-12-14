@@ -24,7 +24,7 @@ The app never trusts a role from browser state or user-editable Auth metadata.
 
 - Gallery: select one or several JPG/PNG/WebP/AVIF/MP4 files, review previews, then
   upload. Files are drafts initially. Edit titles/descriptions in BG/EN, category,
-  publication and homepage selection. Video covers use uploaded image records.
+  publication and homepage selection. New MP4 uploads automatically get a real WebP frame from approximately the first second (midpoint for clips shorter than two seconds), preserving proportions. For existing clips use **Создать обложку из видео** in the media editor; this immediately saves the generated cover. Manual selection of an uploaded photo remains available. Unsupported codecs or cloud access failures do not remove the original video; retry from another supported browser or choose a photo manually. Generated video covers are included in full ZIP backups and can be restored with the original files.
 - Originals go directly to private Supabase Storage, never through a Vercel
   Function body. Maximum per file is 50 MiB. The browser generates a WebP
   thumbnail (max 1000px, no crop); the original remains unchanged for lightbox.
