@@ -1,4 +1,5 @@
 "use client";
+import { prepareUpload, sendUpload } from "@/lib/cms/upload";
 /* eslint-disable @next/next/no-img-element -- private original media and object-URL upload previews */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -270,70 +271,66 @@ export function AdminPanel() {
           image.src = item.url;
         },
       );
+      setMessage(`Чтение файла ${i + 1}/${files.length}: ${file.name}`);
+      const prepared = await prepareUpload(file);
+      setMessage(`Отправка оригинала ${i + 1}/${files.length}: ${file.name}`);
       const result = await api("upload", {
         name: file.name,
         type: file.type,
         size: file.size,
         ...dimensions,
       });
-      async function sendFile(url: string, blob: Blob) {
-        await new Promise<void>((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open("PUT", url);
-          xhr.setRequestHeader("Content-Type", blob.type);
-          xhr.upload.onprogress = (e) =>
-            setProgress(
-              e.lengthComputable ? Math.round((e.loaded / e.total) * 100) : 0,
-            );
-          xhr.onload = () =>
-            xhr.status >= 200 && xhr.status < 300
-              ? resolve()
-              : reject(new Error("Файл не загружен в облако"));
-          xhr.onerror = () =>
-            reject(new Error("Ошибка соединения при загрузке"));
-          xhr.timeout = 300000;
-          xhr.ontimeout = () => reject(new Error("Время загрузки истекло"));
-          xhr.send(blob);
-        });
-      }
       try {
-        await sendFile(result.signedUrl, file);
-        if (result.thumbnailSignedUrl) {
-          const thumbnail = await new Promise<Blob>((resolve, reject) => {
-            const image = new Image();
-            image.onload = () => {
-              const ratio = Math.min(
-                1,
-                1000 / Math.max(image.naturalWidth, image.naturalHeight),
-              );
-              const canvas = document.createElement("canvas");
-              canvas.width = Math.round(image.naturalWidth * ratio);
-              canvas.height = Math.round(image.naturalHeight * ratio);
-              const ctx = canvas.getContext("2d");
-              if (!ctx) return reject(new Error("Не удалось обработать фото"));
-              ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-              canvas.toBlob(
-                (b) =>
-                  b
-                    ? resolve(b)
-                    : reject(new Error("Ошибка оптимизации изображения")),
-                "image/webp",
-                0.82,
-              );
-            };
-            image.onerror = () =>
-              reject(new Error("Изображение не читается браузером"));
-            image.src = item.url;
-          });
-          await sendFile(result.thumbnailSignedUrl, thumbnail);
+        await sendUpload(result.signedUrl, prepared, setProgress);
+        try {
+          if (result.thumbnailSignedUrl) {
+            setMessage(
+              `Создание миниатюры ${i + 1}/${files.length}: ${file.name}`,
+            );
+            const thumbnail = await new Promise<Blob>((resolve, reject) => {
+              const image = new Image();
+              image.onload = () => {
+                const ratio = Math.min(
+                  1,
+                  1000 / Math.max(image.naturalWidth, image.naturalHeight),
+                );
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.round(image.naturalWidth * ratio);
+                canvas.height = Math.round(image.naturalHeight * ratio);
+                const ctx = canvas.getContext("2d");
+                if (!ctx)
+                  return reject(new Error("Не удалось обработать фото"));
+                ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+                canvas.toBlob(
+                  (b) =>
+                    b
+                      ? resolve(b)
+                      : reject(new Error("Ошибка оптимизации изображения")),
+                  "image/webp",
+                  0.82,
+                );
+              };
+              image.onerror = () =>
+                reject(new Error("Изображение не читается браузером"));
+              image.src = item.url;
+            });
+            await sendUpload(result.thumbnailSignedUrl, thumbnail, setProgress);
+          }
+        } catch {
+          // Original is already stored. A thumbnail failure must not delete it.
+          setError(
+            "Оригинал сохранён как черновик, но миниатюра не создана. Будет показан оригинал.",
+          );
         }
       } catch (e) {
-        await api("delete", {
-          table: "media",
-          id: result.media.id,
-          confirm: true,
-        });
-        await refresh();
+        setMessage(
+          "Черновик сохранён. После обрыва связи оригинал мог успеть загрузиться — проверьте карточку перед повторной отправкой.",
+        );
+        try {
+          await refresh();
+        } catch {
+          /* Preserve the original upload error. */
+        }
         throw e;
       }
     }
@@ -498,7 +495,7 @@ export function AdminPanel() {
             <button
               key={m}
               disabled={!data.documents.length && i > 0}
-                aria-current={page === i ? "page" : undefined}
+              aria-current={page === i ? "page" : undefined}
               onClick={() => {
                 setPage(i);
                 setQuery("");
