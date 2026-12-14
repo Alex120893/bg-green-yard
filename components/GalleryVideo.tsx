@@ -1,5 +1,20 @@
-export function GalleryVideo({ src, label }: { src: string; label: string }) {
-  const poster = `/images/gallery/video-posters/${src.split("/").pop()?.replace(/\.mp4$/, ".jpg")}`;
+export function GalleryVideo({
+  src,
+  label,
+  poster: cover,
+}: {
+  src: string;
+  label: string;
+  poster?: string;
+}) {
+  const poster =
+    cover ||
+    (src.startsWith("/media/")
+      ? undefined
+      : `/images/gallery/video-posters/${src
+          .split("/")
+          .pop()
+          ?.replace(/\.mp4$/, ".jpg")}`);
   return (
     <video
       className="h-full w-full object-contain"

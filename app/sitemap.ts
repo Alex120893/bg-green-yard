@@ -1,6 +1,8 @@
+export const dynamic = "force-dynamic";
+import { cmsPosts } from "@/lib/cms/public";
 import type { MetadataRoute } from "next";
 import { locales } from "../lib/i18n";
-import { posts, projects } from "../lib/seo-pages";
+import { projects } from "../lib/seo-pages";
 import { PRODUCTION_SITE_ORIGIN } from "../lib/site";
 
 // Only pair pages that actually exist in both languages. The calculator and
@@ -30,7 +32,9 @@ const bulgarianPaths = [
   "/blog",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await cmsPosts("bg");
+  const englishPosts = await cmsPosts("en");
   const translatedPages = translatedPaths.flatMap((path) => {
     const languages = Object.fromEntries(
       locales.map((locale) => [
@@ -53,5 +57,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // There is no reliable per-page modification date in the content model.
   // Omit lastModified rather than claim that every build changes every page.
-  return [...translatedPages, ...bulgarianPages];
+  return [
+    ...translatedPages,
+    ...bulgarianPages,
+    ...englishPosts.map((p) => ({
+      url: `${PRODUCTION_SITE_ORIGIN}/en/blog/${p.slug}`,
+    })),
+  ];
 }
