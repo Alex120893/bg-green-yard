@@ -36,13 +36,31 @@ const services = [
 ];
 export async function seedCms() {
   const { db } = await requireAdmin();
+  try {
+    return await importExistingContent(db);
+  } catch (error) {
+    // Log only a database error code, never SQL details, rows or credentials.
+    const code =
+      error && typeof error === "object" && "code" in error
+        ? String(error.code)
+        : "unknown";
+    console.error(
+      "CMS import failed",
+      /^[A-Z0-9]{3,12}$/.test(code) ? code : "unknown",
+    );
+    throw error;
+  }
+}
+
+export async function importExistingContent(
+  db: Awaited<ReturnType<typeof requireAdmin>>["db"],
+) {
   const cats = await db.from("cms_categories").select("*");
   if (cats.error) throw cats.error;
   const media = await db.from("cms_media").select("source_path");
   if (media.error) throw media.error;
   const sources = new Set(media.data.map((m) => m.source_path));
   const photos = galleryPhotos
-    .filter((p) => !sources.has(p.src))
     .map((p, i) => ({
       kind: "image",
       source_path: p.src,
@@ -53,8 +71,10 @@ export async function seedCms() {
       published: true,
       featured_home: i < 6,
       sort_order: i * 2,
-      category_id: cats.data.find((c) => c.slug === p.categories[0])?.id,
-    }));
+      category_id:
+        cats.data.find((c) => c.slug === p.categories[0])?.id ?? null,
+    }))
+    .filter((p) => !sources.has(p.source_path));
   const videos = [
     "1000011543",
     "main",
@@ -65,7 +85,6 @@ export async function seedCms() {
     "video_2026-08-30_16-39-18",
     "video_2026-08-30_16-39-22",
   ]
-    .filter((v) => !sources.has(`/${v}.mp4`))
     .map((v, i) => ({
       kind: "video",
       source_path: `/${v}.mp4`,
@@ -73,17 +92,20 @@ export async function seedCms() {
       title_bg: `Клип ${i + 1}`,
       title_en: `Video ${i + 1}`,
       published: true,
+      featured_home: false,
       sort_order: i * 2 + 1,
-    }));
+    }))
+    .filter((v) => !sources.has(v.source_path));
   if (photos.length || videos.length) {
-    const r = await db.from("cms_media").insert([...photos, ...videos]);
+    const r = await db
+      .from("cms_media")
+      .insert([...photos, ...videos], { defaultToNull: false });
     if (r.error) throw r.error;
   }
   const existing = await db.from("cms_documents").select("kind,slug");
   if (existing.error) throw existing.error;
   const has = new Set(existing.data.map((d) => `${d.kind}:${d.slug}`));
   const docs = posts
-    .filter((p) => !has.has(`post:${p.slug}`))
     .map((p, i) => ({
       kind: "post",
       slug: p.slug,
@@ -102,7 +124,8 @@ export async function seedCms() {
       seo_description_bg: p.description,
       published: true,
       sort_order: i,
-    }));
+    }))
+    .filter((p) => !has.has(`post:${p.slug}`));
   for (const [i, s] of services.entries())
     if (!has.has(`service:${s[0]}`))
       docs.push({
