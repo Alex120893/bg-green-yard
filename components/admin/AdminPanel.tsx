@@ -12,6 +12,14 @@ import {
   type Category,
 } from "@/lib/cms/model";
 import styles from "./admin.module.css";
+import { adminText } from "@/lib/cms/admin-language";
+import {
+  ManagementWorkspace,
+  InquiryNotes,
+  managementRequest,
+  csvDownload,
+  type AdminLanguage,
+} from "./ManagementWorkspace";
 type Inquiry = {
   id: string;
   name: string;
@@ -37,6 +45,24 @@ const menus = [
   "Блог",
   "Заявки клиентов",
   "Настройки сайта",
+  "Главная страница",
+  "Калькулятор",
+  "Контроль и восстановление",
+  "SEO",
+  "Статистика",
+];
+const bgMenus = [
+  "Преглед",
+  "Галерия",
+  "Услуги",
+  "Блог",
+  "Запитвания",
+  "Настройки на сайта",
+  "Начална страница",
+  "Калкулатор",
+  "Контрол и възстановяване",
+  "SEO",
+  "Статистика",
 ];
 async function api(action: string, body?: unknown) {
   const r = await fetch(`/api/admin/${action}`, {
@@ -89,46 +115,6 @@ function Field({
     </label>
   );
 }
-function TextsEditor({
-  value,
-  onChange,
-}: {
-  value: Record<string, string>;
-  onChange: (v: Record<string, string>) => void;
-}) {
-  const [text, setText] = useState(JSON.stringify(value, null, 2));
-  const [error, setError] = useState("");
-  return (
-    <label>
-      Тексты: JSON-объект ключ → текст
-      <textarea
-        rows={10}
-        value={text}
-        onChange={(e) => {
-          const v = e.target.value;
-          setText(v);
-          try {
-            const parsed = JSON.parse(v);
-            if (
-              !parsed ||
-              Array.isArray(parsed) ||
-              typeof parsed !== "object" ||
-              Object.values(parsed).some((x) => typeof x !== "string")
-            )
-              throw new Error();
-            onChange(parsed);
-            setError("");
-          } catch {
-            setError(
-              "Проверьте JSON: значения должны быть строками. Изменения не применены.",
-            );
-          }
-        }}
-      />
-      {error && <span role="alert">{error}</span>}
-    </label>
-  );
-}
 export function AdminPanel() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -136,6 +122,84 @@ export function AdminPanel() {
   const [checking, setChecking] = useState(true);
   const [data, setData] = useState<Data>(empty);
   const [page, setPage] = useState(0);
+  const [adminLang, setAdminLang] = useState<AdminLanguage>("ru");
+  const t = (value: string) => adminText(value, adminLang);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width:900px)");
+    const update = () => setMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [newInquiries, setNewInquiries] = useState(0);
+  const inquiryCount = useRef<number | null>(null);
+  const [bulkCategory, setBulkCategory] = useState("");
+  const [bulkAlbum, setBulkAlbum] = useState("");
+  const [albums, setAlbums] = useState<
+    { id: string; title_bg: string; deleted_at: string | null }[]
+  >([]);
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    const check = async () => {
+      try {
+        const next = await api("data");
+        if (!alive) return;
+        const count = next.inquiries.filter(
+          (i: Inquiry) => i.status === "new",
+        ).length;
+        if (inquiryCount.current !== null && count > inquiryCount.current)
+          setNewInquiries(count - inquiryCount.current);
+        inquiryCount.current = count;
+      } catch {
+        /* Existing error UI handles explicit refresh. */
+      }
+    };
+    check();
+    const timer = setInterval(check, 60000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [user]);
+  useEffect(() => {
+    if (page === 1)
+      managementRequest()
+        .then((d) => setAlbums(d.albums))
+        .catch(() => {});
+  }, [page]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const aside = document.getElementById("cms-navigation");
+    aside?.querySelector<HTMLElement>("button")?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Tab" && aside) {
+        const all = Array.from(
+          aside.querySelectorAll<HTMLElement>("button:not(:disabled),a[href]"),
+        );
+        if (e.shiftKey && document.activeElement === all[0]) {
+          e.preventDefault();
+          all.at(-1)?.focus();
+        } else if (!e.shiftKey && document.activeElement === all.at(-1)) {
+          e.preventDefault();
+          all[0]?.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", key);
+    return () => {
+      document.body.style.overflow = old;
+      document.removeEventListener("keydown", key);
+      previous?.focus();
+    };
+  }, [menuOpen]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -192,7 +256,7 @@ export function AdminPanel() {
   async function refresh() {
     setData(await api("data"));
   }
-  async function run(work: () => Promise<void>, success = "Сохранено") {
+  async function run(work: () => Promise<void>, success = t("Сохранено")) {
     setBusy(true);
     setError("");
     setMessage("");
@@ -200,7 +264,7 @@ export function AdminPanel() {
       await work();
       setMessage(success);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Ошибка операции");
+      setError(e instanceof Error ? e.message : t("Ошибка операции"));
     } finally {
       setBusy(false);
     }
@@ -321,19 +385,19 @@ export function AdminPanel() {
                 canvas.height = Math.round(image.naturalHeight * ratio);
                 const ctx = canvas.getContext("2d");
                 if (!ctx)
-                  return reject(new Error("Не удалось обработать фото"));
+                  return reject(new Error(t("Не удалось обработать фото")));
                 ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
                 canvas.toBlob(
                   (b) =>
                     b
                       ? resolve(b)
-                      : reject(new Error("Ошибка оптимизации изображения")),
+                      : reject(new Error(t("Ошибка оптимизации изображения"))),
                   "image/webp",
                   0.82,
                 );
               };
               image.onerror = () =>
-                reject(new Error("Изображение не читается браузером"));
+                reject(new Error(t("Изображение не читается браузером")));
               image.src = item.url;
             });
             await sendUpload(result.thumbnailSignedUrl, thumbnail, setProgress);
@@ -341,12 +405,16 @@ export function AdminPanel() {
         } catch {
           // Original is already stored. A thumbnail failure must not delete it.
           setError(
-            "Оригинал сохранён как черновик, но миниатюра или обложка не создана. Для видео повторите создание обложки в редакторе или выберите фото вручную.",
+            t(
+              "Оригинал сохранён как черновик, но миниатюра или обложка не создана. Для видео повторите создание обложки в редакторе или выберите фото вручную.",
+            ),
           );
         }
       } catch (e) {
         setMessage(
-          "Черновик сохранён. После обрыва связи оригинал мог успеть загрузиться — проверьте карточку перед повторной отправкой.",
+          t(
+            "Черновик сохранён. После обрыва связи оригинал мог успеть загрузиться — проверьте карточку перед повторной отправкой.",
+          ),
         );
         try {
           await refresh();
@@ -365,7 +433,9 @@ export function AdminPanel() {
   async function remove(table: string, id: string) {
     if (
       !confirm(
-        "Удалить материал? Исходные файлы сохраняются для восстановления. Статьи и услуги будут скрыты.",
+        t(
+          "Удалить материал? Исходные файлы сохраняются для восстановления. Статьи и услуги будут скрыты.",
+        ),
       )
     )
       return;
@@ -400,29 +470,32 @@ export function AdminPanel() {
       "manifest.json": strToU8(JSON.stringify(manifest, null, 2)),
     };
     let size = 0;
-    for (const [i, m] of data.media.entries()) {
+    for (const [i, m] of (manifest.media as CmsMedia[]).entries()) {
       const poster = m.poster_path?.match(
         /^\/media\/([a-f0-9-]{36})\?poster=([a-f0-9-]{36})$/,
       );
       if (poster) {
         const response = await fetch(m.poster_path!);
         if (!response.ok)
-          throw new Error("Не удалось скачать обложку для копии");
+          throw new Error(t("Не удалось скачать обложку для копии"));
         const bytes = new Uint8Array(await response.arrayBuffer());
         size += bytes.length;
-        if (size > 150 * 1024 * 1024) throw new Error("Архив превышает 150 МБ");
+        if (size > 150 * 1024 * 1024)
+          throw new Error(t("Архив превышает 150 МБ"));
         archive[`media/${poster[1]}.${poster[2]}.poster.webp`] = bytes;
       }
       if (!m.storage_path) continue;
       setMessage(`Резервное копирование файла ${i + 1}/${data.media.length}`);
       const { url } = await api("file", { id: m.id });
       const r = await fetch(url);
-      if (!r.ok) throw new Error("Не удалось скачать файл для копии");
+      if (!r.ok) throw new Error(t("Не удалось скачать файл для копии"));
       const bytes = new Uint8Array(await r.arrayBuffer());
       size += bytes.length;
       if (size > 150 * 1024 * 1024)
         throw new Error(
-          "Для архива больше 150 МБ используйте отдельную выгрузку оригиналов и JSON. Рекомендуется компьютер.",
+          t(
+            "Для архива больше 150 МБ используйте отдельную выгрузку оригиналов и JSON. Рекомендуется компьютер.",
+          ),
         );
       archive[`media/${m.storage_path}`] = bytes;
     }
@@ -436,7 +509,7 @@ export function AdminPanel() {
   if (checking)
     return (
       <main className={styles.login}>
-        <p>Проверка доступа…</p>
+        <p>{t("Проверка доступа…")}</p>
       </main>
     );
   if (!user)
@@ -451,35 +524,45 @@ export function AdminPanel() {
               const s = await api("session");
               setUser(s.email);
               await refresh();
-            }, "Вход выполнен");
+            }, t("Вход выполнен"));
           }}
         >
           <Link href="/bg">
             <img src="/logo-new.svg" alt="BG GREEN YARD" width={220} />
           </Link>
-          <p className={styles.eyebrow}>Панель управления</p>
-          <h1>Добро пожаловать</h1>
-          <p>Вход только для администратора сайта.</p>
+          <p className={styles.eyebrow}>{t("Панель управления")}</p>
+          <h1>{t("Добро пожаловать")}</h1>
+          <label>
+            {adminLang === "bg" ? "Език" : "Язык"}
+            <select
+              value={adminLang}
+              onChange={(e) => setAdminLang(e.target.value as AdminLanguage)}
+            >
+              <option value="ru">Русский</option>
+              <option value="bg">Български</option>
+            </select>
+          </label>
+          <p>{t("Вход только для администратора сайта.")}</p>
           <Field
-            label="Электронная почта"
+            label={t("Электронная почта")}
             type="email"
             value={email}
             onChange={setEmail}
           />
           <Field
-            label="Пароль"
+            label={t("Пароль")}
             type="password"
             value={password}
             onChange={setPassword}
           />
-          <button disabled={busy}>Войти</button>
+          <button disabled={busy}>{t("Войти")}</button>
           {error && (
             <p role="alert" className={styles.error}>
               {error}
             </p>
           )}
           <details>
-            <summary>Первый вход</summary>
+            <summary>{t("Первый вход")}</summary>
             <p>
               В Supabase создайте подтверждённого пользователя с разрешённым
               email. Задайте новый пароль самостоятельно. Инструкция:
@@ -519,33 +602,74 @@ export function AdminPanel() {
     });
   }
   return (
-    <div className={styles.shell}>
-      <aside className={styles.sidebar}>
+    <div className={styles.shell} lang={adminLang}>
+      <div className={styles.mobileBar}>
+        <button
+          aria-controls="cms-navigation"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label={
+            adminLang === "bg" ? t("Отвори менюто") : t("Открыть меню")
+          }
+        >
+          ☰
+        </button>
+        <strong>BG GREEN YARD</strong>
+        <select
+          aria-label="Язык / Език"
+          value={adminLang}
+          onChange={(e) => setAdminLang(e.target.value as AdminLanguage)}
+        >
+          <option value="ru">RU</option>
+          <option value="bg">BG</option>
+        </select>
+      </div>
+      {menuOpen && (
+        <button
+          className={styles.menuBackdrop}
+          aria-label={
+            adminLang === "bg" ? t("Затвори менюто") : t("Закрыть меню")
+          }
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+      <aside
+        id="cms-navigation"
+        inert={mobile && !menuOpen ? true : undefined}
+        className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`}
+      >
+        <button
+          className={styles.mobileClose}
+          onClick={() => setMenuOpen(false)}
+        >
+          {adminLang === "bg" ? t("Затвори") : t("Закрыть")} ×
+        </button>
         <Link href="/bg" className={styles.brand}>
-          BG GREEN YARD<span>Управление сайтом</span>
+          BG GREEN YARD<span>{t("Управление сайтом")}</span>
         </Link>
         <nav>
-          {menus.map((m, i) => (
+          {(adminLang === "bg" ? bgMenus : menus).map((m, i) => (
             <button
               key={m}
               disabled={!data.documents.length && i > 0}
               aria-current={page === i ? "page" : undefined}
               onClick={() => {
                 setPage(i);
+                setMenuOpen(false);
                 setQuery("");
                 setStatus("");
                 setDoc(null);
                 setMedia(null);
               }}
             >
-              <span aria-hidden>{["◈", "▧", "♧", "▤", "✉", "⚙"][i]}</span>
+              <MenuIcon index={i} />
               {m}
             </button>
           ))}
         </nav>
         <p>{user}</p>
         <a href="/bg" target="_blank" rel="noreferrer">
-          Открыть сайт ↗
+          {t("Открыть сайт ↗")}
         </a>
         <button
           disabled={busy}
@@ -554,23 +678,32 @@ export function AdminPanel() {
               await api("logout", {});
               setUser("");
               setData(empty);
-            }, "Вы вышли из системы")
+            }, t("Вы вышли из системы"))
           }
         >
-          Выйти
+          {t("Выйти")}
         </button>
       </aside>
       <main className={styles.main}>
         <header>
+          <select
+            className={styles.desktopLanguage}
+            aria-label="Язык / Език"
+            value={adminLang}
+            onChange={(e) => setAdminLang(e.target.value as AdminLanguage)}
+          >
+            <option value="ru">{t("Русский")}</option>
+            <option value="bg">{t("Български")}</option>
+          </select>
           <div>
             <p className={styles.eyebrow}>BG GREEN YARD / CMS</p>
-            <h1>{menus[page]}</h1>
+            <h1>{(adminLang === "bg" ? bgMenus : menus)[page]}</h1>
           </div>
           <button
             disabled={busy}
-            onClick={() => run(refresh, "Данные обновлены")}
+            onClick={() => run(refresh, t("Данные обновлены"))}
           >
-            Обновить
+            {t("Обновить")}
           </button>
         </header>
         {error && (
@@ -583,21 +716,56 @@ export function AdminPanel() {
             {message}
           </p>
         )}
-        {busy && <p role="status">Выполняется операция…</p>}
+        {busy && <p role="status">{t("Выполняется операция…")}</p>}
+        {newInquiries > 0 && (
+          <p role="status" className={styles.notice}>
+            {adminLang === "bg" ? t("Нови запитвания") : t("Новые заявки")}:{" "}
+            {newInquiries}{" "}
+            <button
+              onClick={() => {
+                setPage(4);
+                setNewInquiries(0);
+                run(refresh);
+              }}
+            >
+              {adminLang === "bg" ? t("Отвори") : t("Открыть")}
+            </button>
+          </p>
+        )}
+        {page >= 6 && (
+          <ManagementWorkspace
+            key={page}
+            section={
+              page === 6
+                ? "homepage"
+                : page === 7
+                  ? "calculator"
+                  : page === 8
+                    ? "control"
+                    : page === 9
+                      ? "seo"
+                      : "statistics"
+            }
+            lang={adminLang}
+            media={data.media}
+            documents={data.documents}
+            refreshParent={refresh}
+          />
+        )}
         {page === 0 && (
           <>
             <div className={styles.stats}>
               {[
-                ["Материалы", data.media.length],
+                [t("Материалы"), data.media.length],
                 [
-                  "Статьи",
+                  t("Статьи"),
                   data.documents.filter((d) => d.kind === "post").length,
                 ],
                 [
-                  "Новые заявки",
+                  t("Новые заявки"),
                   data.inquiries.filter((i) => i.status === "new").length,
                 ],
-                ["Категории", data.categories.length],
+                [t("Категории"), data.categories.length],
               ].map(([k, v]) => (
                 <article key={k}>
                   <p>{k}</p>
@@ -606,11 +774,11 @@ export function AdminPanel() {
               ))}
             </div>
             <section className={styles.card}>
-              <h2>Постоянная база данных и облачные файлы</h2>
+              <h2>{t("Постоянная база данных и облачные файлы")}</h2>
               <p>
-                Материалы сохраняются в Supabase. После публикации изменения
-                видны на сайте без нового развёртывания. Черновики доступны
-                только администратору.
+                {t(
+                  "Материалы сохраняются в Supabase. После публикации изменения видны на сайте без нового развёртывания. Черновики доступны только администратору.",
+                )}
               </p>
               <button
                 disabled={busy}
@@ -618,18 +786,19 @@ export function AdminPanel() {
                   run(async () => {
                     await api("seed", {});
                     await refresh();
-                  }, "Существующие материалы импортированы без перезаписи")
+                  }, t("Существующие материалы импортированы без перезаписи"))
                 }
               >
-                Импортировать существующий контент
+                {t("Импортировать существующий контент")}
               </button>
               <p>
-                Первый запуск: импортируйте текущие фото, видео, статьи и
-                услуги. Повторный импорт не перезаписывает правки.
+                {t(
+                  "Первый запуск: импортируйте текущие фото, видео, статьи и услуги. Повторный импорт не перезаписывает правки.",
+                )}
               </p>
             </section>
             <section className={styles.card}>
-              <h2>Последние заявки</h2>
+              <h2>{t("Последние заявки")}</h2>
               {data.inquiries.slice(0, 5).map((i) => (
                 <p key={i.id}>
                   {i.name} · {i.service} ·{" "}
@@ -642,13 +811,14 @@ export function AdminPanel() {
         {page === 1 && (
           <>
             <section className={styles.card}>
-              <h2>Загрузка фото и MP4</h2>
+              <h2>{t("Загрузка фото и MP4")}</h2>
               <p>
-                До 50 МБ на файл. Фото: JPG, PNG, WebP, AVIF. Несколько файлов
-                загружаются последовательно. Сначала сохраняются как черновики.
+                {t(
+                  "До 50 МБ на файл. Фото: JPG, PNG, WebP, AVIF. Несколько файлов загружаются последовательно. Сначала сохраняются как черновики.",
+                )}
               </p>
               <input
-                aria-label="Выбрать фотографии или видео"
+                aria-label={t("Выбрать фотографии или видео")}
                 type="file"
                 multiple
                 accept="image/jpeg,image/png,image/webp,image/avif,video/mp4"
@@ -672,11 +842,14 @@ export function AdminPanel() {
                   onClick={() =>
                     run(
                       upload,
-                      "Файлы загружены как черновики. Проверьте и опубликуйте их.",
+                      t(
+                        "Файлы загружены как черновики. Проверьте и опубликуйте их.",
+                      ),
                     )
                   }
                 >
-                  Загрузить {files.length} файл(ов)
+                  {t("Загрузить")}
+                  {files.length} {t("файл(ов)")}
                 </button>
               )}
               {busy && (
@@ -686,14 +859,108 @@ export function AdminPanel() {
               )}
             </section>
             <section className={styles.card}>
-              <h2>Материалы</h2>
+              <h2>{adminLang === "bg" ? t("Материали") : t("Материалы")}</h2>
+              <div className={styles.actions}>
+                <button
+                  onClick={() =>
+                    setSelectedIds(
+                      selectedIds.length ? [] : filteredMedia.map((m) => m.id),
+                    )
+                  }
+                >
+                  {selectedIds.length
+                    ? "Снять выбор / Отмени избора"
+                    : "Выбрать все / Избери всички"}
+                </button>
+                <select
+                  aria-label={t("Категория")}
+                  value={bulkCategory}
+                  onChange={(e) => setBulkCategory(e.target.value)}
+                >
+                  <option value="">Без категории / Без категория</option>
+                  {data.categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.title_bg}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  disabled={busy || !selectedIds.length}
+                  onClick={() =>
+                    run(async () => {
+                      await managementRequest({
+                        action: "bulk",
+                        operation: "category",
+                        ids: selectedIds,
+                        categoryId: bulkCategory || null,
+                      });
+                      await refresh();
+                      setSelectedIds([]);
+                    })
+                  }
+                >
+                  Переместить / Премести
+                </button>
+                <select
+                  aria-label="Альбом / Албум"
+                  value={bulkAlbum}
+                  onChange={(e) => setBulkAlbum(e.target.value)}
+                >
+                  <option value="">Альбом / Албум</option>
+                  {albums
+                    .filter((a) => !a.deleted_at)
+                    .map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.title_bg}
+                      </option>
+                    ))}
+                </select>
+                <button
+                  disabled={busy || !selectedIds.length || !bulkAlbum}
+                  onClick={() =>
+                    run(async () => {
+                      await managementRequest({
+                        action: "bulk",
+                        operation: "album",
+                        ids: selectedIds,
+                        albumId: bulkAlbum,
+                      });
+                      setSelectedIds([]);
+                    })
+                  }
+                >
+                  В альбом / В албум
+                </button>
+                <button
+                  disabled={busy || !selectedIds.length}
+                  onClick={() =>
+                    run(async () => {
+                      if (
+                        !confirm(
+                          "Переместить выбранное в корзину? / В кошчето?",
+                        )
+                      )
+                        return;
+                      await managementRequest({
+                        action: "bulk",
+                        operation: "trash",
+                        ids: selectedIds,
+                      });
+                      await refresh();
+                      setSelectedIds([]);
+                    })
+                  }
+                >
+                  В корзину / В кошчето
+                </button>
+              </div>
               <input
-                placeholder="Поиск материалов"
-                aria-label="Поиск материалов"
+                placeholder={t("Поиск материалов")}
+                aria-label={t("Поиск материалов")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
-              <p>Перетаскивайте карточки или используйте кнопки ↑ ↓.</p>
+              <p>{t("Перетаскивайте карточки или используйте кнопки ↑ ↓.")}</p>
               <div className={styles.grid}>
                 {filteredMedia.map((m, i) => (
                   <article
@@ -727,14 +994,30 @@ export function AdminPanel() {
                     )}
                     <strong>{m.title_bg || m.title_en}</strong>
                     <small>
-                      {m.published ? "Опубликовано" : "Черновик"}
-                      {m.featured_home ? " · На главной" : ""}
+                      {m.published ? t("Опубликовано") : t("Черновик")}
+                      {m.featured_home ? t(" · На главной") : ""}
                     </small>
                     <div className={styles.actions}>
-                      <button onClick={() => setMedia(m)}>Редактировать</button>
+                      <label className={styles.check}>
+                        <input
+                          type="checkbox"
+                          aria-label="Выбрать материал / Избери материал"
+                          checked={selectedIds.includes(m.id)}
+                          onChange={(e) =>
+                            setSelectedIds((old) =>
+                              e.target.checked
+                                ? [...old, m.id]
+                                : old.filter((id) => id !== m.id),
+                            )
+                          }
+                        />
+                      </label>
+                      <button onClick={() => setMedia(m)}>
+                        {t("Редактировать")}
+                      </button>
                       <button
                         disabled={busy || i === 0}
-                        aria-label="Переместить выше"
+                        aria-label={t("Переместить выше")}
                         onClick={() =>
                           reorder(
                             "media",
@@ -748,7 +1031,7 @@ export function AdminPanel() {
                       </button>
                       <button
                         disabled={busy || i === filteredMedia.length - 1}
-                        aria-label="Переместить ниже"
+                        aria-label={t("Переместить ниже")}
                         onClick={() =>
                           reorder(
                             "media",
@@ -766,13 +1049,15 @@ export function AdminPanel() {
               </div>
             </section>
             <section className={styles.card}>
-              <h2>Категории</h2>
+              <h2>{t("Категории")}</h2>
               {data.categories.map((c) => (
                 <div key={c.id} className={styles.row}>
                   <span>
                     {c.title_bg} / {c.title_en}
                   </span>
-                  <button onClick={() => setCategory(c)}>Редактировать</button>
+                  <button onClick={() => setCategory(c)}>
+                    {t("Редактировать")}
+                  </button>
                 </div>
               ))}
               <button
@@ -785,7 +1070,7 @@ export function AdminPanel() {
                   })
                 }
               >
-                Добавить категорию
+                {t("Добавить категорию")}
               </button>
             </section>
           </>
@@ -795,7 +1080,7 @@ export function AdminPanel() {
             <div className={styles.row}>
               <h2>{menus[page]}</h2>
               <button onClick={() => newDoc(page === 2 ? "service" : "post")}>
-                Добавить
+                {t("Добавить")}
               </button>
             </div>
             {docs.map((d, i) => (
@@ -823,7 +1108,7 @@ export function AdminPanel() {
                     {d.content_bg.title || d.content_en.title || d.slug}
                   </strong>
                   <p>
-                    {d.published ? "Опубликовано" : "Скрыто / черновик"} ·{" "}
+                    {d.published ? t("Опубликовано") : "Скрыто / черновик"} ·{" "}
                     {d.slug}
                   </p>
                 </div>
@@ -834,7 +1119,7 @@ export function AdminPanel() {
                       setLang("bg");
                     }}
                   >
-                    Редактировать
+                    {t("Редактировать")}
                   </button>
                   <button
                     disabled={busy || i === 0}
@@ -871,22 +1156,31 @@ export function AdminPanel() {
           <section className={styles.card}>
             <div className={styles.actions}>
               <input
-                aria-label="Поиск заявок"
-                placeholder="Имя, телефон, email, услуга"
+                aria-label={t("Поиск заявок")}
+                placeholder={t("Имя, телефон, email, услуга")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
               <select
-                aria-label="Фильтр статуса"
+                aria-label={t("Фильтр статуса")}
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
               >
-                <option value="">Все статусы</option>
-                <option value="new">Новая</option>
-                <option value="in_progress">В обработке</option>
-                <option value="completed">Выполнена</option>
+                <option value="">{t("Все статусы")}</option>
+                <option value="new">{t("Новая")}</option>
+                <option value="in_progress">{t("В обработке")}</option>
+                <option value="completed">{t("Выполнена")}</option>
               </select>
             </div>
+            <button
+              onClick={() =>
+                csvDownload(
+                  filteredInquiries as unknown as Record<string, unknown>[],
+                )
+              }
+            >
+              CSV ↓
+            </button>
             {filteredInquiries.map((i) => (
               <article className={styles.inquiry} key={i.id}>
                 <div className={styles.row}>
@@ -899,11 +1193,13 @@ export function AdminPanel() {
                 </p>
                 <p>
                   {i.service} ·{" "}
-                  {i.source === "calculator" ? "Калькулятор" : "Форма сайта"}
+                  {i.source === "calculator"
+                    ? t("Калькулятор")
+                    : t("Форма сайта")}
                 </p>
                 <p className={styles.prose}>{i.message}</p>
                 <label>
-                  Статус
+                  {t("Статус")}
                   <select
                     disabled={busy}
                     value={i.status}
@@ -917,89 +1213,69 @@ export function AdminPanel() {
                       })
                     }
                   >
-                    <option value="new">Новая</option>
-                    <option value="in_progress">В обработке</option>
-                    <option value="completed">Выполнена</option>
+                    <option value="new">{t("Новая")}</option>
+                    <option value="in_progress">{t("В обработке")}</option>
+                    <option value="completed">{t("Выполнена")}</option>
                   </select>
                 </label>
+                <InquiryNotes id={i.id} lang={adminLang} />
               </article>
             ))}
             {!filteredInquiries.length && (
               <p>
-                Заявок по этому запросу нет. Старые письма автоматически не
-                импортируются.
+                {t(
+                  "Заявок по этому запросу нет. Старые письма автоматически не импортируются.",
+                )}
               </p>
             )}
           </section>
         )}
         {page === 5 && (
           <>
+            <ManagementWorkspace
+              section="settings"
+              lang={adminLang}
+              media={data.media}
+              documents={data.documents}
+              refreshParent={refresh}
+            />
             <section className={styles.card}>
-              <h2>Контакты и тексты BG / EN</h2>
-              <p>
-                Контакты применяются в шапке, подвале и контактной странице.
-                Тексты задаются ключами, например gallery.title или
-                home.heroTitle. Изменяйте только нужные ключи.
-              </p>
-              {data.documents
-                .filter(
-                  (d) => d.kind === "settings" || d.kind === "translation",
-                )
-                .map((d) => (
-                  <button key={d.id} onClick={() => setDoc(d)}>
-                    {d.slug}
-                  </button>
-                ))}
-              <button
-                onClick={() => {
-                  newDoc("translation");
-                }}
-              >
-                Добавить набор текстов
+              <h2>
+                {adminLang === "bg"
+                  ? t("Рекламни банери")
+                  : t("Рекламные баннеры")}
+              </h2>
+              <button onClick={() => newDoc("banner")}>
+                {adminLang === "bg" ? t("Добави банер") : t("Добавить баннер")}
               </button>
-              <button onClick={() => newDoc("settings")}>
-                Добавить настройки
-              </button>
-            </section>
-            <section className={styles.card}>
-              <div className={styles.row}>
-                <h2>Рекламные баннеры</h2>
-                <button onClick={() => newDoc("banner")}>
-                  Добавить баннер
-                </button>
-              </div>
               {docs.map((d) => (
                 <button key={d.id} onClick={() => setDoc(d)}>
-                  {d.content_bg.title || d.slug} ·{" "}
-                  {d.published ? "опубликован" : "скрыт"}
+                  {d.content_bg.title || d.content_en.title}
                 </button>
               ))}
-              <p>
-                Баннеры выводятся перед содержимым страниц в существующей
-                палитре сайта.
-              </p>
             </section>
             <section className={styles.card}>
-              <h2>Резервные копии</h2>
+              <h2>{t("Резервные копии")}</h2>
               <p>
-                Free не включает автоматический независимый бэкап. Сохраняйте
-                копию регулярно и перед изменениями. ZIP включает JSON и
-                облачные файлы (до 150 МБ за один экспорт, лучше на компьютере).
-                Исходные файлы сайта остаются в Git.
+                {t(
+                  "Free не включает автоматический независимый бэкап. Сохраняйте копию регулярно и перед изменениями. ZIP включает JSON и облачные файлы (до 150 МБ за один экспорт, лучше на компьютере). Исходные файлы сайта остаются в Git.",
+                )}
               </p>
               <div className={styles.actions}>
                 <a className={styles.button} href="/api/admin/backup" download>
-                  Скачать JSON
+                  {t("Скачать JSON")}
                 </a>
                 <button
                   disabled={busy}
-                  onClick={() => run(backup, "Резервный ZIP скачан")}
+                  onClick={() => run(backup, t("Резервный ZIP скачан"))}
                 >
-                  Скачать JSON + файлы (ZIP)
+                  {t("Скачать JSON + файлы (ZIP)")}
                 </button>
               </div>
               <p>
-                Для крупных библиотек: JSON и каждый облачный оригинал отдельно.
+                {t(
+                  "Для крупных библиотек: JSON и каждый облачный оригинал отдельно.",
+                )}
               </p>
               {data.media
                 .filter((m) => m.storage_path)
@@ -1011,24 +1287,23 @@ export function AdminPanel() {
                       run(async () => {
                         const r = await api("file", { id: m.id });
                         const file = await fetch(r.url);
-                        if (!file.ok) throw new Error("Ошибка скачивания");
+                        if (!file.ok) throw new Error(t("Ошибка скачивания"));
                         download(m.storage_path!, await file.blob());
-                      }, "Оригинал скачан")
+                      }, t("Оригинал скачан"))
                     }
                   >
                     {m.title_bg} ↓
                   </button>
                 ))}
               <details>
-                <summary>Восстановление копии</summary>
+                <summary>{t("Восстановление копии")}</summary>
                 <p>
-                  Сначала сохраните текущую резервную копию. Импорт JSON
-                  объединяет данные по ID и не удаляет текущие записи. Если
-                  поменялся проект Supabase, сначала выполните SQL-схему и
-                  создайте администратора. Максимум JSON — 2 МБ.
+                  {t(
+                    "Сначала сохраните текущую резервную копию. Импорт JSON объединяет данные по ID и не удаляет текущие записи. Если поменялся проект Supabase, сначала выполните SQL-схему и создайте администратора. Максимум JSON — 2 МБ.",
+                  )}
                 </p>
                 <label>
-                  1. Выберите manifest.json или JSON-экспорт
+                  {t("1. Выберите manifest.json или JSON-экспорт")}
                   <input
                     type="file"
                     accept="application/json,.json"
@@ -1038,24 +1313,28 @@ export function AdminPanel() {
                       if (!file) return;
                       if (
                         !confirm(
-                          "Восстановить данные из выбранной копии? Записи с одинаковыми ID будут перезаписаны.",
+                          t(
+                            "Восстановить данные из выбранной копии? Записи с одинаковыми ID будут перезаписаны.",
+                          ),
                         )
                       )
                         return;
                       run(async () => {
                         if (file.size > 1900000)
                           throw new Error(
-                            "JSON больше 2 МБ: требуется восстановление владельцем базы",
+                            t(
+                              "JSON больше 2 МБ: требуется восстановление владельцем базы",
+                            ),
                           );
                         const parsed = JSON.parse(await file.text());
                         await api("restore", { confirm: true, data: parsed });
                         await refresh();
-                      }, "JSON восстановлен. При необходимости загрузите оригиналы ниже.");
+                      }, t("JSON восстановлен. При необходимости загрузите оригиналы ниже."));
                     }}
                   />
                 </label>
                 <label>
-                  2. Выберите оригиналы из папки media распакованного ZIP
+                  {t("2. Выберите оригиналы из папки media распакованного ZIP")}
                   <input
                     type="file"
                     multiple
@@ -1063,12 +1342,14 @@ export function AdminPanel() {
                     onChange={(e) => {
                       const files = Array.from(e.target.files || []);
                       if (!files.length) return;
-                      if (!confirm("Восстановить оригиналы с теми же именами?"))
+                      if (
+                        !confirm(t("Восстановить оригиналы с теми же именами?"))
+                      )
                         return;
                       run(async () => {
                         for (const file of files) {
                           if (file.size > 50 * 1024 * 1024)
-                            throw new Error("Максимум 50 МБ на файл");
+                            throw new Error(t("Максимум 50 МБ на файл"));
                           const { signedUrl } = await api("restore-file", {
                             path: file.name,
                           });
@@ -1081,25 +1362,25 @@ export function AdminPanel() {
                             body: file,
                           });
                           if (!r.ok)
-                            throw new Error("Ошибка восстановления файла");
+                            throw new Error(t("Ошибка восстановления файла"));
                         }
                         await refresh();
-                      }, "Оригиналы восстановлены");
+                      }, t("Оригиналы восстановлены"));
                     }}
                   />
                 </label>
               </details>
             </section>
             <section className={styles.card}>
-              <h2>Изменить пароль</h2>
+              <h2>{t("Изменить пароль")}</h2>
               <Field
-                label="Текущий пароль"
+                label={t("Текущий пароль")}
                 type="password"
                 value={current}
                 onChange={setCurrent}
               />
               <Field
-                label="Новый пароль (минимум 12 символов, буквы и цифры)"
+                label={t("Новый пароль (минимум 12 символов, буквы и цифры)")}
                 type="password"
                 value={nextPassword}
                 onChange={setNextPassword}
@@ -1112,10 +1393,10 @@ export function AdminPanel() {
                     setCurrent("");
                     setNextPassword("");
                     setUser("");
-                  }, "Пароль изменён. Войдите снова.")
+                  }, t("Пароль изменён. Войдите снова."))
                 }
               >
-                Сменить пароль и завершить сеансы
+                {t("Сменить пароль и завершить сеансы")}
               </button>
             </section>
           </>
@@ -1125,7 +1406,7 @@ export function AdminPanel() {
             className={styles.overlay}
             role="dialog"
             aria-modal="true"
-            aria-label="Редактор CMS"
+            aria-label={t("Редактор CMS")}
             data-cms-editor
           >
             <form
@@ -1139,7 +1420,7 @@ export function AdminPanel() {
                 });
               }}
             >
-              <h2>Редактировать материал</h2>
+              <h2>{t("Редактировать материал")}</h2>
               {(["bg", "en"] as const).map((l) => (
                 <div key={l}>
                   <Field
@@ -1157,15 +1438,25 @@ export function AdminPanel() {
                   />
                 </div>
               ))}
+              <Field
+                label={t("ALT — Български")}
+                value={media.alt_bg || ""}
+                onChange={(v) => setMedia({ ...media, alt_bg: v })}
+              />
+              <Field
+                label="ALT — English"
+                value={media.alt_en || ""}
+                onChange={(v) => setMedia({ ...media, alt_en: v })}
+              />
               <label>
-                Категория
+                {t("Категория")}
                 <select
                   value={media.category_id || ""}
                   onChange={(e) =>
                     setMedia({ ...media, category_id: e.target.value || null })
                   }
                 >
-                  <option value="">Без категории</option>
+                  <option value="">{t("Без категории")}</option>
                   {data.categories.map((c) => (
                     <option value={c.id} key={c.id}>
                       {c.title_bg}
@@ -1183,22 +1474,22 @@ export function AdminPanel() {
                       const result = await generatePoster(media.id, url);
                       setMedia({ ...media, poster_path: result.poster });
                       await refresh();
-                    }, "Обложка создана из кадра видео")
+                    }, t("Обложка создана из кадра видео"))
                   }
                 >
-                  Создать обложку из видео
+                  {t("Создать обложку из видео")}
                 </button>
               )}
               {media.kind === "video" && media.poster_path && (
                 <img
                   className={styles.cover}
                   src={media.poster_path}
-                  alt="Обложка видео"
+                  alt={t("Обложка видео")}
                 />
               )}
               {media.kind === "video" && (
                 <label>
-                  Обложка видео
+                  {t("Обложка видео")}
                   <select
                     value={media.poster_path || ""}
                     onChange={(e) =>
@@ -1208,13 +1499,13 @@ export function AdminPanel() {
                       })
                     }
                   >
-                    <option value="">Без обложки</option>
+                    <option value="">{t("Без обложки")}</option>
                     {media.poster_path &&
                       !data.media.some(
                         (m) => m.source_path === media.poster_path,
                       ) && (
                         <option value={media.poster_path}>
-                          Текущая обложка
+                          {t("Текущая обложка")}
                         </option>
                       )}
                     {data.media
@@ -1226,8 +1517,9 @@ export function AdminPanel() {
                       ))}
                   </select>
                   <p>
-                    Загрузите обложку в галерею как фото, затем выберите её
-                    здесь.
+                    {t(
+                      "Загрузите обложку в галерею как фото, затем выберите её здесь.",
+                    )}
                   </p>
                 </label>
               )}
@@ -1239,7 +1531,7 @@ export function AdminPanel() {
                     setMedia({ ...media, published: e.target.checked })
                   }
                 />
-                Опубликовано
+                {t("Опубликовано")}
               </label>
               {media.kind === "image" && (
                 <label className={styles.check}>
@@ -1250,20 +1542,20 @@ export function AdminPanel() {
                       setMedia({ ...media, featured_home: e.target.checked })
                     }
                   />
-                  Показывать на главной
+                  {t("Показывать на главной")}
                 </label>
               )}
               <div className={styles.actions}>
-                <button disabled={busy}>Сохранить</button>
+                <button disabled={busy}>{t("Сохранить")}</button>
                 <button type="button" onClick={() => setMedia(null)}>
-                  Отмена
+                  {t("Отмена")}
                 </button>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => remove("media", media.id)}
                 >
-                  Удалить
+                  {t("Удалить")}
                 </button>
               </div>
             </form>
@@ -1274,7 +1566,7 @@ export function AdminPanel() {
             className={styles.overlay}
             role="dialog"
             aria-modal="true"
-            aria-label="Редактор CMS"
+            aria-label={t("Редактор CMS")}
             data-cms-editor
           >
             <form
@@ -1288,14 +1580,14 @@ export function AdminPanel() {
                 });
               }}
             >
-              <h2>Категория</h2>
+              <h2>{t("Категория")}</h2>
               <Field
-                label="Slug (латиница, дефис)"
+                label={t("Slug (латиница, дефис)")}
                 value={category.slug || ""}
                 onChange={(v) => setCategory({ ...category, slug: v })}
               />
               <Field
-                label="Български"
+                label={t("Български")}
                 value={category.title_bg || ""}
                 onChange={(v) => setCategory({ ...category, title_bg: v })}
               />
@@ -1305,9 +1597,9 @@ export function AdminPanel() {
                 onChange={(v) => setCategory({ ...category, title_en: v })}
               />
               <div className={styles.actions}>
-                <button disabled={busy}>Сохранить</button>
+                <button disabled={busy}>{t("Сохранить")}</button>
                 <button type="button" onClick={() => setCategory(null)}>
-                  Отмена
+                  {t("Отмена")}
                 </button>
                 {category.id && (
                   <button
@@ -1315,7 +1607,7 @@ export function AdminPanel() {
                     disabled={busy}
                     onClick={() => remove("categories", category.id!)}
                   >
-                    Удалить
+                    {t("Удалить")}
                   </button>
                 )}
               </div>
@@ -1327,7 +1619,7 @@ export function AdminPanel() {
             className={styles.overlay}
             role="dialog"
             aria-modal="true"
-            aria-label="Редактор CMS"
+            aria-label={t("Редактор CMS")}
             data-cms-editor
           >
             <form
@@ -1346,15 +1638,15 @@ export function AdminPanel() {
             >
               <h2>
                 {doc.kind === "post"
-                  ? "Статья"
+                  ? t("Статья")
                   : doc.kind === "service"
-                    ? "Услуга"
+                    ? t("Услуга")
                     : doc.kind === "banner"
-                      ? "Баннер"
-                      : "Настройки"}
+                      ? t("Баннер")
+                      : t("Настройки")}
               </h2>
               <Field
-                label="Slug (латиница; после публикации не менять)"
+                label="Адрес страницы / Адрес на страница"
                 value={doc.slug}
                 onChange={(v) => setDoc({ ...doc, slug: v })}
               />
@@ -1364,7 +1656,7 @@ export function AdminPanel() {
                   aria-pressed={lang === "bg"}
                   onClick={() => setLang("bg")}
                 >
-                  Български
+                  {t("Български")}
                 </button>
                 <button
                   type="button"
@@ -1375,47 +1667,51 @@ export function AdminPanel() {
                 </button>
               </div>
               <Field
-                label="Заголовок"
+                label={t("Заголовок")}
                 value={editContent.title}
                 onChange={(v) => patchContent("title", v)}
               />
               <Field
-                label="Подзаголовок"
+                label={t("Подзаголовок")}
                 value={editContent.subtitle}
                 onChange={(v) => patchContent("subtitle", v)}
               />
               <Field
                 large
-                label="Описание"
+                label={t("Описание")}
                 value={editContent.description}
                 onChange={(v) => patchContent("description", v)}
               />
               <Field
                 large
-                label="Основной текст (пустая строка разделяет абзацы; HTML не используется)"
+                label={t(
+                  "Основной текст (пустая строка разделяет абзацы; HTML не используется)",
+                )}
                 value={editContent.body.join("\n\n")}
                 onChange={(v) => patchContent("body", v.split("\n\n"))}
               />
               <Field
                 large
-                label="Преимущества (по одному на строку)"
+                label={t("Преимущества (по одному на строку)")}
                 value={editContent.features.join("\n")}
                 onChange={(v) =>
                   patchContent("features", v.split("\n").filter(Boolean))
                 }
               />
               <label>
-                Обложка
+                {t("Обложка")}
                 <select
                   value={editContent.image}
                   onChange={(e) => patchContent("image", e.target.value)}
                 >
-                  <option value="">Без обложки</option>
+                  <option value="">{t("Без обложки")}</option>
                   {editContent.image &&
                     !data.media.some(
                       (m) => m.source_path === editContent.image,
                     ) && (
-                      <option value={editContent.image}>Текущая обложка</option>
+                      <option value={editContent.image}>
+                        {t("Текущая обложка")}
+                      </option>
                     )}
                   {data.media
                     .filter((m) => m.kind === "image")
@@ -1427,7 +1723,7 @@ export function AdminPanel() {
                 </select>
               </label>
               <Field
-                label="Описание изображения (alt)"
+                label={t("Описание изображения (alt)")}
                 value={editContent.imageAlt}
                 onChange={(v) => patchContent("imageAlt", v)}
               />
@@ -1460,12 +1756,12 @@ export function AdminPanel() {
                 </select>
               </label>
               <Field
-                label="Ссылка внутри сайта (например /bg/contact)"
+                label={t("Ссылка внутри сайта (например /bg/contact)")}
                 value={editContent.href}
                 onChange={(v) => patchContent("href", v)}
               />
               <Field
-                label="SEO-заголовок"
+                label={t("SEO-заголовок")}
                 value={doc[lang === "bg" ? "seo_title_bg" : "seo_title_en"]}
                 onChange={(v) =>
                   setDoc({
@@ -1476,7 +1772,7 @@ export function AdminPanel() {
               />
               <Field
                 large
-                label="SEO-описание"
+                label={t("SEO-описание")}
                 value={
                   doc[
                     lang === "bg" ? "seo_description_bg" : "seo_description_en"
@@ -1493,7 +1789,7 @@ export function AdminPanel() {
               />
               {doc.kind === "settings" && (
                 <fieldset>
-                  <legend>Контакты и социальные сети</legend>
+                  <legend>{t("Контакты и социальные сети")}</legend>
                   {(
                     [
                       "email",
@@ -1519,15 +1815,8 @@ export function AdminPanel() {
                   ))}
                 </fieldset>
               )}
-              {(doc.kind === "translation" || doc.kind === "settings") && (
-                <TextsEditor
-                  key={`${doc.id}-${lang}`}
-                  value={editContent.texts || {}}
-                  onChange={(v) => patchContent("texts", v)}
-                />
-              )}
               <details>
-                <summary>Предпросмотр текста</summary>
+                <summary>{t("Предпросмотр текста")}</summary>
                 <article className={styles.prose}>
                   <h2>{editContent.title}</h2>
                   <p>{editContent.description}</p>
@@ -1535,7 +1824,7 @@ export function AdminPanel() {
                     <p key={i}>{p}</p>
                   ))}
                   {editContent.images.map((src) => (
-                    <img key={src} src={src} alt="Предпросмотр" />
+                    <img key={src} src={src} alt={t("Предпросмотр")} />
                   ))}
                 </article>
               </details>
@@ -1547,12 +1836,12 @@ export function AdminPanel() {
                     setDoc({ ...doc, published: e.target.checked })
                   }
                 />
-                Опубликовать (иначе черновик)
+                {t("Опубликовать (иначе черновик)")}
               </label>
               <div className={styles.actions}>
-                <button disabled={busy}>Сохранить</button>
+                <button disabled={busy}>{t("Сохранить")}</button>
                 <button type="button" onClick={() => setDoc(null)}>
-                  Отмена
+                  {t("Отмена")}
                 </button>
                 {doc.id && (
                   <button
@@ -1569,5 +1858,36 @@ export function AdminPanel() {
         )}
       </main>
     </div>
+  );
+}
+
+function MenuIcon({ index }: { index: number }) {
+  const paths = [
+    "M3 12 12 3l9 9v9H3Z",
+    "M3 3h18v18H3Zm0 13 6-6 5 5 3-3 4 4",
+    "M12 21V10M12 14C3 14 3 6 3 3c9 0 9 7 9 11Zm0-4C12 3 18 3 21 3c0 6-3 9-9 9",
+    "M4 3h16v18H4Zm4 5h8M8 12h8M8 16h5",
+    "M3 5h18v14H3Zm0 0 9 8 9-8",
+    "M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6m-8 0v6",
+    "M3 3h18v18H3Zm0 5h18M8 8v13",
+    "M5 3h14v18H5Zm3 4h8M8 12h2m4 0h2m-8 4h2m4 0h2",
+    "M12 3 3 7v6c0 4 9 7 9 7s9-3 9-7V7ZM8 12l3 3 5-6",
+    "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 6 6",
+    "M4 21v-7m6 7V9m6 12V3m5 18H1",
+  ];
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={paths[index] || paths[0]} />
+    </svg>
   );
 }

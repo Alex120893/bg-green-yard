@@ -20,7 +20,9 @@ export function middleware(request: NextRequest) {
   const first = segments[0];
 
   if (first && isLocale(first)) {
-    return NextResponse.next();
+    const headers = new Headers(request.headers);
+    headers.set("x-cms-path", pathname);
+    return NextResponse.next({ request: { headers } });
   }
 
   const url = request.nextUrl.clone();

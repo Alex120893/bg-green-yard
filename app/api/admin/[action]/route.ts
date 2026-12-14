@@ -1,3 +1,5 @@
+import { recordAdminEvent } from "@/lib/cms/audit";
+import { configKey, validateConfiguration } from "@/lib/cms/management-model";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin, sessionClient, checkOrigin } from "@/lib/cms/server";
@@ -51,22 +53,54 @@ export async function GET(
       );
     if (action === "data" || action === "backup") {
       const result: Record<string, unknown> = {};
-      for (const [key, table] of Object.entries(tables)) {
+      const exportTables =
+        action === "backup"
+          ? {
+              ...tables,
+              configurations: "cms_configurations",
+              albums: "cms_albums",
+              memberships: "cms_album_media",
+              comments: "cms_inquiry_comments",
+              versions: "cms_versions",
+              audit: "cms_audit_log",
+            }
+          : tables;
+      for (const [key, table] of Object.entries(exportTables)) {
         const rows: Record<string, unknown>[] = [];
         for (let start = 0; ; start += 500) {
           const r = await db
             .from(table)
             .select("*")
             .range(start, start + 499)
-            .order(key === "inquiries" ? "created_at" : "sort_order", {
-              ascending: key !== "inquiries",
-            });
+            .order(
+              [
+                "inquiries",
+                "comments",
+                "versions",
+                "audit",
+                "configurations",
+              ].includes(key)
+                ? "created_at"
+                : "sort_order",
+              {
+                ascending: ![
+                  "inquiries",
+                  "comments",
+                  "versions",
+                  "audit",
+                ].includes(key),
+              },
+            );
           if (r.error) throw r.error;
           rows.push(...r.data);
           if (r.data.length < 500) break;
         }
-        result[key] = rows;
+        result[key] =
+          action === "data" && ["media", "documents"].includes(key)
+            ? rows.filter((r) => !r.deleted_at)
+            : rows;
       }
+      if (action === "backup") await recordAdminEvent(user.id, "backup_export");
       return NextResponse.json(
         action === "backup"
           ? { version: 1, exportedAt: new Date().toISOString(), ...result }
@@ -130,10 +164,12 @@ export async function POST(
           { status: 403 },
         );
       }
+      if (r.data.user) await recordAdminEvent(r.data.user.id, "sign_in");
       return NextResponse.json({ ok: true });
     }
-    const { db } = await requireAdmin();
+    const { db, user } = await requireAdmin();
     if (action === "logout") {
+      await recordAdminEvent(user.id, "sign_out");
       const r = await db.auth.signOut({ scope: "global" });
       if (r.error) throw r.error;
       return NextResponse.json({ ok: true });
@@ -162,6 +198,7 @@ export async function POST(
         );
       const r = await db.auth.updateUser({ password: input.password });
       if (r.error) throw r.error;
+      await recordAdminEvent(user.id, "password_changed");
       await db.auth.signOut({ scope: "global" });
       return NextResponse.json({ ok: true, logout: true });
     }
@@ -208,9 +245,77 @@ export async function POST(
           data: z.object({
             version: z.literal(1),
             categories: z.array(categorySchema).max(1000),
-            media: z.array(fileSchema).max(5000),
-            documents: z.array(documentSchema.extend({ id: uuid })).max(5000),
+            media: z
+              .array(
+                fileSchema.extend({
+                  deleted_at: z.string().nullable().optional(),
+                }),
+              )
+              .max(5000),
+            documents: z
+              .array(
+                documentSchema.extend({
+                  id: uuid,
+                  deleted_at: z.string().nullable().optional(),
+                }),
+              )
+              .max(5000),
             inquiries: z.array(inquirySchema).max(10000),
+            configurations: z
+              .array(
+                z
+                  .object({
+                    id: uuid,
+                    key: configKey,
+                    draft: z.unknown(),
+                    published: z.unknown().nullable(),
+                    published_at: z.string().nullable().optional(),
+                  })
+                  .transform((c) => ({
+                    ...c,
+                    draft: validateConfiguration(c.key, c.draft),
+                    published:
+                      c.published === null
+                        ? null
+                        : validateConfiguration(c.key, c.published),
+                  })),
+              )
+              .max(100)
+              .optional(),
+            albums: z
+              .array(
+                z.object({
+                  id: uuid,
+                  title_bg: z.string().min(1).max(200),
+                  title_en: z.string().max(200),
+                  sort_order: z.number().int().min(0),
+                  deleted_at: z.string().nullable().optional(),
+                }),
+              )
+              .max(1000)
+              .optional(),
+            memberships: z
+              .array(
+                z.object({
+                  album_id: uuid,
+                  media_id: uuid,
+                  sort_order: z.number().int().min(0),
+                }),
+              )
+              .max(20000)
+              .optional(),
+            comments: z
+              .array(
+                z.object({
+                  id: uuid,
+                  inquiry_id: uuid,
+                  author_id: uuid.nullable(),
+                  body: z.string().min(1).max(10000),
+                  created_at: z.string().datetime(),
+                }),
+              )
+              .max(10000)
+              .optional(),
           }),
         })
         .parse(body);
@@ -225,6 +330,19 @@ export async function POST(
         const rows: Record<string, unknown>[] = input.data[key];
         const r = await db.from(tables[key]).upsert(rows);
         if (r.error) throw r.error;
+      }
+      for (const [key, table] of Object.entries({
+        configurations: "cms_configurations",
+        albums: "cms_albums",
+        memberships: "cms_album_media",
+        comments: "cms_inquiry_comments",
+      })) {
+        const rows = (input.data as Record<string, unknown>)[key] as
+          Record<string, unknown>[] | undefined;
+        if (rows?.length) {
+          const r = await db.from(table).upsert(rows);
+          if (r.error) throw r.error;
+        }
       }
       return NextResponse.json({ ok: true });
     }
@@ -352,15 +470,17 @@ export async function POST(
           confirm: z.literal(true),
         })
         .parse(body);
-      // Preserve original files and private uploads for recoverability. Delete only the CMS reference.
+      // Recoverable trash: keep the row, references and publication state.
       const r =
-        input.table === "documents"
-          ? await db
-              .from("cms_documents")
-              .update({ published: false })
-              .eq("id", input.id)
-          : await db.from(tables[input.table]).delete().eq("id", input.id);
+        input.table === "categories"
+          ? await db.from("cms_categories").delete().eq("id", input.id)
+          : await db
+              .from(tables[input.table])
+              .update({ deleted_at: new Date().toISOString() })
+              .eq("id", input.id);
       if (r.error) throw r.error;
+      if (input.table === "categories")
+        await recordAdminEvent(user.id, "category_deleted", input.id);
       return NextResponse.json({ ok: true });
     }
     if (action === "reorder") {

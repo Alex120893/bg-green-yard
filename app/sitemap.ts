@@ -1,3 +1,5 @@
+import { publicContent } from "@/lib/cms/public";
+import { localized } from "@/lib/cms/public";
 export const dynamic = "force-dynamic";
 import { cmsPosts } from "@/lib/cms/public";
 import type { MetadataRoute } from "next";
@@ -57,7 +59,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // There is no reliable per-page modification date in the content model.
   // Omit lastModified rather than claim that every build changes every page.
+  const { documents } = await publicContent();
+  const servicePages = documents
+    .filter((d) => d.kind === "service" && d.published && !d.deleted_at)
+    .flatMap((d) =>
+      locales
+        .filter((l) => localized(d, l).title)
+        .map((l) => ({
+          url: `${PRODUCTION_SITE_ORIGIN}/${l}/services/${d.slug}`,
+        })),
+    );
   return [
+    ...servicePages,
     ...translatedPages,
     ...bulgarianPages,
     ...englishPosts.map((p) => ({

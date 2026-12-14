@@ -1,3 +1,4 @@
+import { applyPageSeo } from "@/lib/cms/seo";
 import { serviceOverride } from "@/lib/cms/public";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -258,7 +259,7 @@ export default async function LightingPage({
   );
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+async function originalPageMetadata(): Promise<Metadata> {
   const managed = await serviceOverride("lighting");
   if (!managed?.seoTitle && !managed?.seoDescription) return originalMetadata;
   const seoTitle = managed.seoTitle || title;
@@ -278,4 +279,10 @@ export async function generateMetadata(): Promise<Metadata> {
       description: seoDescription,
     },
   };
+}
+
+export async function generateMetadata(
+  ...args: Parameters<typeof originalPageMetadata>
+): Promise<Metadata> {
+  return applyPageSeo(await originalPageMetadata(...args));
 }

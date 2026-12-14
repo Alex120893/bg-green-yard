@@ -1,3 +1,4 @@
+import { applyPageSeo } from "@/lib/cms/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,7 +11,7 @@ export function generateStaticParams() {
   return posts.map(({ slug }) => ({ locale: "bg", slug }));
 }
 
-export async function generateMetadata({
+async function originalPageMetadata({
   params,
 }: {
   params: Promise<{ locale: string; slug: string }>;
@@ -197,4 +198,10 @@ export default async function PostPage({
       </article>
     </main>
   );
+}
+
+export async function generateMetadata(
+  ...args: Parameters<typeof originalPageMetadata>
+): Promise<Metadata> {
+  return applyPageSeo(await originalPageMetadata(...args));
 }

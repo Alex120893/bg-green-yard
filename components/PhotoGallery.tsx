@@ -16,12 +16,14 @@ type Photo = {
   categories: string[];
   alt: Record<Locale, string>;
   sortOrder?: number;
+  albumIds?: string[];
 };
 type Video = {
   src: string;
   poster?: string;
   category?: string;
   sortOrder?: number;
+  albumIds?: string[];
 };
 export function PhotoGallery({
   photos,
@@ -29,7 +31,9 @@ export function PhotoGallery({
   preview = false,
   videos = [],
   categories,
+  albums = [],
 }: {
+  albums?: { id: string; title: string }[];
   photos: Photo[];
   locale: Locale;
   preview?: boolean;
@@ -38,10 +42,13 @@ export function PhotoGallery({
 }) {
   const t = galleryMessages[locale];
   const [category, setCategory] = useState("all");
+  const [album, setAlbum] = useState("");
   const [limit, setLimit] = useState(6);
   const grid = useRef<HTMLDivElement>(null);
   const filtered = photos.filter(
-    (photo) => category === "all" || photo.categories.includes(category),
+    (photo) =>
+      (category === "all" || photo.categories.includes(category)) &&
+      (!album || photo.albumIds?.includes(album)),
   );
   const visible = preview ? filtered : filtered.slice(0, limit);
   const options = categories
@@ -51,7 +58,11 @@ export function PhotoGallery({
     ? []
     : videos
         .map((v) => (typeof v === "string" ? { src: v } : v))
-        .filter((v) => category === "all" || v.category === category);
+        .filter(
+          (v) =>
+            (category === "all" || v.category === category) &&
+            (!album || v.albumIds?.includes(album)),
+        );
 
   function videoCard(video: Video, index: number) {
     return (
@@ -193,6 +204,28 @@ export function PhotoGallery({
     <div className={styles.gallery}>
       {!preview && (
         <>
+          {albums.length > 0 && (
+            <label className="mb-5 block text-sm font-semibold text-brand">
+              {locale === "bg" ? "Албум" : "Album"}
+              <select
+                className="ml-3 rounded-full border border-brand/20 bg-white px-4 py-2"
+                value={album}
+                onChange={(e) => {
+                  setAlbum(e.target.value);
+                  setLimit(6);
+                }}
+              >
+                <option value="">
+                  {locale === "bg" ? "Всички албуми" : "All albums"}
+                </option>
+                {albums.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div
             className={styles.filters}
             role="group"

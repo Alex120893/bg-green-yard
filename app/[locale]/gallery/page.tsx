@@ -1,3 +1,4 @@
+import { applyPageSeo } from "@/lib/cms/seo";
 import { publicContent } from "@/lib/cms/public";
 import { cmsMessages } from "@/lib/cms/messages";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { isLocale } from "@/lib/i18n";
 import { galleryMessages, galleryPhotos } from "@/lib/gallery";
 import { PRODUCTION_SITE_ORIGIN } from "@/lib/site";
 
-export async function generateMetadata({
+async function originalPageMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -155,4 +156,10 @@ export default async function GalleryPage({
       </section>
     </>
   );
+}
+
+export async function generateMetadata(
+  ...args: Parameters<typeof originalPageMetadata>
+): Promise<Metadata> {
+  return applyPageSeo(await originalPageMetadata(...args));
 }

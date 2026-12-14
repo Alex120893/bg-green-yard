@@ -1,3 +1,7 @@
+# Current management interface
+
+The CMS now uses the named RU/BG management forms described in [admin-cms-v2.md](./admin-cms-v2.md). Use that guide for homepage drafts, calculator tariffs, albums, trash, version history, comments, SEO and Google reporting setup. The initial installation and legacy data-format notes below are retained for recovery reference; JSON text editing is no longer exposed in the normal settings interface.
+
 # BG GREEN YARD — admin CMS
 
 ## First login

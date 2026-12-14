@@ -1,3 +1,4 @@
+import { pricing as defaultPricing, type GardenPricing } from "./gardenPricing";
 import { estimateGarden, estimateText } from "./gardenEstimate";
 import type { ContactEmailPayload } from "./email";
 
@@ -13,6 +14,7 @@ export async function handleGardenInquiry(
     source: "calculator";
     estimate: unknown;
   }) => Promise<boolean | void>,
+  pricing: GardenPricing = defaultPricing,
 ): Promise<Response> {
   try {
     const raw = await request.text();
@@ -55,7 +57,7 @@ export async function handleGardenInquiry(
       );
     }
     // Never trust client-supplied sums, tariff names, or notification recipients.
-    const estimate = estimateGarden(data.garden);
+    const estimate = estimateGarden(data.garden, pricing);
     if (estimate.kind === "invalid")
       return Response.json(
         { error: estimate.errors.join(" ") },
@@ -66,9 +68,11 @@ export async function handleGardenInquiry(
       email,
       phone,
       service: "green",
-      message: [`Обект: ${location}`, message, estimateText(estimate)].join(
-        "\n",
-      ),
+      message: [
+        `Обект: ${location}`,
+        message,
+        estimateText(estimate, pricing),
+      ].join("\n"),
       source: "calculator",
       estimate,
     });
@@ -84,7 +88,7 @@ export async function handleGardenInquiry(
           `Обект: ${location}`,
           `Бележка на клиента: ${message || "Няма"}`,
           "",
-          estimateText(estimate),
+          estimateText(estimate, pricing),
         ].join("\n"),
       });
     } catch (error) {

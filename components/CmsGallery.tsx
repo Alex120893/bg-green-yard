@@ -1,3 +1,4 @@
+import { systemClient, configured } from "@/lib/cms/server";
 import { PhotoGallery } from "./PhotoGallery";
 import { galleryPhotos } from "@/lib/gallery";
 import { publicContent } from "@/lib/cms/public";
@@ -34,18 +35,42 @@ export async function CmsGallery({
         }
       />
     );
+  let albums: { id: string; title_bg: string; title_en: string }[] = [];
+  let memberships: { album_id: string; media_id: string }[] = [];
+  if (configured()) {
+    try {
+      const db = systemClient();
+      const [a, m] = await Promise.all([
+        db
+          .from("cms_albums")
+          .select("id,title_bg,title_en")
+          .is("deleted_at", null)
+          .order("sort_order"),
+        db.from("cms_album_media").select("album_id,media_id"),
+      ]);
+      if (!a.error && !m.error) {
+        albums = a.data;
+        memberships = m.data;
+      }
+    } catch {
+      /* Preserve gallery if albums are unavailable. */
+    }
+  }
   const photos = media
     .filter((m) => m.kind === "image" && (!preview || m.featured_home))
     .map((m) => ({
       src: m.source_path,
+      albumIds: memberships
+        .filter((link) => link.media_id === m.id)
+        .map((link) => link.album_id),
       width: m.width || 1200,
       height: m.height || 900,
       categories: [
         categories.find((c) => c.id === m.category_id)?.slug || "uncategorized",
       ],
       alt: {
-        bg: m.title_bg || m.description_bg,
-        en: m.title_en || m.description_en,
+        bg: m.alt_bg || m.title_bg || m.description_bg,
+        en: m.alt_en || m.title_en || m.description_en,
       },
       sortOrder: m.sort_order,
     }));
@@ -55,12 +80,19 @@ export async function CmsGallery({
         .filter((m) => m.kind === "video")
         .map((m) => ({
           src: m.source_path,
+          albumIds: memberships
+            .filter((link) => link.media_id === m.id)
+            .map((link) => link.album_id),
           poster: m.poster_path || undefined,
           category: categories.find((c) => c.id === m.category_id)?.slug,
           sortOrder: m.sort_order,
         }));
   return (
     <PhotoGallery
+      albums={albums.map((a) => ({
+        id: a.id,
+        title: locale === "bg" ? a.title_bg : a.title_en,
+      }))}
       photos={photos}
       locale={locale}
       preview={preview}

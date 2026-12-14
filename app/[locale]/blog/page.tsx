@@ -1,3 +1,4 @@
+import { applyPageSeo } from "@/lib/cms/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,7 +11,7 @@ const title = "Блог | Зимна поддръжка и грижа за гр�
 const description =
   "Практични статии от BG GREEN YARD за снегопочистване в София, зимна поддръжка на комплекси, озеленяване, градини и поливни системи.";
 
-export async function generateMetadata({
+async function originalPageMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -121,4 +122,10 @@ export default async function BlogPage({
       </section>
     </main>
   );
+}
+
+export async function generateMetadata(
+  ...args: Parameters<typeof originalPageMetadata>
+): Promise<Metadata> {
+  return applyPageSeo(await originalPageMetadata(...args));
 }
