@@ -231,14 +231,23 @@ export async function POST(
     if (action === "restore-file") {
       const input = z
         .object({
-          path: z.string().regex(/^[a-f0-9-]{36}\.(jpg|png|webp|avif|mp4)$/),
+          path: z
+            .string()
+            .regex(
+              /^[a-f0-9-]{36}\.(?:(?:jpg|png|webp|avif|mp4)|[a-f0-9-]{36}\.poster\.webp)$/,
+            ),
         })
         .parse(body);
-      const exists = await db
-        .from("cms_media")
-        .select("id")
-        .eq("storage_path", input.path)
-        .single();
+      const poster = input.path.match(
+        /^([a-f0-9-]{36})\.([a-f0-9-]{36})\.poster\.webp$/,
+      );
+      const query = db.from("cms_media").select("id");
+      const exists = poster
+        ? await query
+            .eq("id", poster[1])
+            .eq("poster_path", `/media/${poster[1]}?poster=${poster[2]}`)
+            .single()
+        : await query.eq("storage_path", input.path).single();
       if (exists.error) throw exists.error;
       const r = await db.storage
         .from("cms-originals")
@@ -433,6 +442,46 @@ export async function POST(
         signedUrl: signed.data.signedUrl,
         thumbnailSignedUrl: thumbnail?.data?.signedUrl,
       });
+    }
+    if (action === "video-poster") {
+      const input = z
+        .object({
+          id: uuid,
+          complete: z.boolean().default(false),
+          version: uuid.optional(),
+        })
+        .parse(body);
+      const record = await db
+        .from("cms_media")
+        .select("kind")
+        .eq("id", input.id)
+        .single();
+      if (record.error || record.data.kind !== "video")
+        throw new Error("FORBIDDEN");
+      if (!input.complete) {
+        const version = crypto.randomUUID();
+        const path = `${input.id}.${version}.poster.webp`;
+        const signed = await db.storage
+          .from("cms-originals")
+          .createSignedUploadUrl(path);
+        if (signed.error) throw signed.error;
+        return NextResponse.json({ signedUrl: signed.data.signedUrl, version });
+      }
+      if (!input.version)
+        return NextResponse.json(
+          { error: "Отсутствует версия обложки" },
+          { status: 400 },
+        );
+      const path = `${input.id}.${input.version}.poster.webp`;
+      const exists = await db.storage.from("cms-originals").info(path);
+      if (exists.error) throw exists.error;
+      const poster = `/media/${input.id}?poster=${input.version}`;
+      const update = await db
+        .from("cms_media")
+        .update({ poster_path: poster })
+        .eq("id", input.id);
+      if (update.error) throw update.error;
+      return NextResponse.json({ poster });
     }
     if (action === "file") {
       const { id } = z.object({ id: uuid }).parse(body);

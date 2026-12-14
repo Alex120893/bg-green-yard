@@ -16,7 +16,11 @@ export async function GET(
       .select("published,storage_path,kind")
       .eq("id", id)
       .single();
-    if (r.error || !r.data.storage_path)
+    if (
+      r.error ||
+      (!r.data.storage_path &&
+        !new URL(_request.url).searchParams.has("poster"))
+    )
       return new NextResponse(null, { status: 404 });
     if (!r.data.published) {
       try {
@@ -25,7 +29,15 @@ export async function GET(
         return new NextResponse(null, { status: 404 });
       }
     }
-    let path = r.data.storage_path;
+    const poster = new URL(_request.url).searchParams.get("poster");
+    let path = r.data.storage_path || "";
+    if (poster !== null) {
+      if (r.data.kind !== "video" || !uuid.safeParse(poster).success)
+        return new NextResponse(null, { status: 404 });
+      path = `${id}.${poster}.poster.webp`;
+      const exists = await db.storage.from("cms-originals").info(path);
+      if (exists.error) return new NextResponse(null, { status: 404 });
+    }
     if (
       new URL(_request.url).searchParams.get("thumbnail") === "1" &&
       r.data.kind === "image"

@@ -20,6 +20,7 @@ for (const action of [
   "delete",
   "reorder",
   "upload",
+  "video-poster",
   "restore",
   "restore-file",
   "file",
