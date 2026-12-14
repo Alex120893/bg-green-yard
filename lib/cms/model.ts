@@ -12,6 +12,13 @@ const webUrl = z
   .url()
   .refine((v) => v.startsWith("https://"), "Use HTTPS");
 export const contentSchema = z.object({
+  // Internal link for private editor drafts; never an administrator privilege.
+  adminDraftOf: uuid.optional(),
+  adminDraftSlug: z
+    .string()
+    .regex(/^[a-z0-9_-]+$/)
+    .max(150)
+    .optional(),
   title: z.string().max(300).default(""),
   description: z.string().max(2000).default(""),
   body: z.array(z.string().max(20000)).max(100).default([]),

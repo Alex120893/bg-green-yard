@@ -2,7 +2,7 @@
 import { createVideoPoster } from "@/lib/cms/video-poster";
 import { prepareUpload, sendUpload } from "@/lib/cms/upload";
 /* eslint-disable @next/next/no-img-element -- private original media and object-URL upload previews */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { zipSync, strToU8 } from "fflate";
 import {
@@ -12,7 +12,14 @@ import {
   type Category,
 } from "@/lib/cms/model";
 import styles from "./admin.module.css";
+import { usePreviewDialog } from "./usePreviewDialog";
+import { InquiryDashboard } from "./InquiryDashboard";
+import { MediaViewer } from "./MediaViewer";
+import { AdminInstall } from "./AdminInstall";
+import { AdminPush } from "./AdminPush";
+import { useUnsavedChanges, allowAdminNavigation } from "./useUnsavedChanges";
 import { adminText } from "@/lib/cms/admin-language";
+import { changedRecord, publicationLabel } from "@/lib/cms/admin-experience";
 import {
   ManagementWorkspace,
   InquiryNotes,
@@ -50,6 +57,7 @@ const menus = [
   "Контроль и восстановление",
   "SEO",
   "Статистика",
+  "Техническое обслуживание",
 ];
 const bgMenus = [
   "Преглед",
@@ -63,6 +71,7 @@ const bgMenus = [
   "Контрол и възстановяване",
   "SEO",
   "Статистика",
+  "Техническа поддръжка",
 ];
 async function api(action: string, body?: unknown) {
   const r = await fetch(`/api/admin/${action}`, {
@@ -122,6 +131,9 @@ export function AdminPanel() {
   const [checking, setChecking] = useState(true);
   const [data, setData] = useState<Data>(empty);
   const [page, setPage] = useState(0);
+  const [settingsTab, setSettingsTab] = useState<"contacts" | "promotions">(
+    "contacts",
+  );
   const [adminLang, setAdminLang] = useState<AdminLanguage>("ru");
   const t = (value: string) => adminText(value, adminLang);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -213,6 +225,86 @@ export function AdminPanel() {
   const [progress, setProgress] = useState(0);
   const [current, setCurrent] = useState("");
   const [nextPassword, setNextPassword] = useState("");
+  const uploadInput = useRef<HTMLInputElement>(null);
+  const [uploadAccept, setUploadAccept] = useState(
+    "image/jpeg,image/png,image/webp,image/avif,video/mp4",
+  );
+  const [viewer, setViewer] = useState<number | null>(null);
+  const [documentPreview, setDocumentPreview] = useState(false);
+  const [documentDevice, setDocumentDevice] = useState<"desktop" | "mobile">(
+    "desktop",
+  );
+  usePreviewDialog(documentPreview, () => setDocumentPreview(false));
+  const [recordBaseline, setRecordBaseline] = useState("");
+  const activeRecord = doc || media || category;
+  const recordDirty =
+    Boolean(activeRecord) && changedRecord(recordBaseline, activeRecord);
+  const discardMessage =
+    adminLang === "bg"
+      ? "Има незапазени промени. Да се откажат ли?"
+      : "Есть несохранённые изменения. Отменить их?";
+  useUnsavedChanges(recordDirty || files.length > 0, discardMessage);
+  function openDoc(value: CmsDocument) {
+    if (!allowAdminNavigation()) return;
+    const pending = data.documents.find(
+      (d) => d.content_bg.adminDraftOf === value.id,
+    );
+    const next = pending
+      ? {
+          ...pending,
+          id: value.id,
+          slug: pending.content_bg.adminDraftSlug || value.slug,
+          content_bg: {
+            ...pending.content_bg,
+            adminDraftOf: undefined,
+            adminDraftSlug: undefined,
+          },
+        }
+      : value;
+    setRecordBaseline(JSON.stringify(next));
+    setDocumentPreview(false);
+    setDoc(next);
+  }
+  function openMedia(value: CmsMedia) {
+    if (!allowAdminNavigation()) return;
+    setRecordBaseline(JSON.stringify(value));
+    setMedia(value);
+  }
+  function openCategory(value: Partial<Category>) {
+    if (!allowAdminNavigation()) return;
+    setRecordBaseline(JSON.stringify(value));
+    setCategory(value);
+  }
+  function closeRecord() {
+    if (busy) return;
+    if (recordDirty && !window.confirm(discardMessage)) return;
+    setDoc(null);
+    setMedia(null);
+    setCategory(null);
+  }
+  function goTo(next: number) {
+    if (!allowAdminNavigation()) return;
+    setPage(next);
+    setMenuOpen(false);
+    setQuery("");
+    setStatus("");
+    setDoc(null);
+    setMedia(null);
+    setSelectedIds([]);
+  }
+  function quickUpload(video: boolean) {
+    if (!allowAdminNavigation()) return;
+    const accept = video
+      ? "video/mp4"
+      : "image/jpeg,image/png,image/webp,image/avif";
+    setUploadAccept(accept);
+    if (uploadInput.current) {
+      uploadInput.current.accept = accept;
+      uploadInput.current.click();
+    }
+  }
+
+  const onEditorEscape = useEffectEvent(() => closeRecord());
   const editorOpen = Boolean(media || doc || category);
   useEffect(() => {
     if (!editorOpen) return;
@@ -222,10 +314,9 @@ export function AdminPanel() {
     const dialog = document.querySelector<HTMLElement>("[data-cms-editor]");
     dialog?.querySelector<HTMLElement>("input,button,textarea,select")?.focus();
     function key(e: KeyboardEvent) {
+      if (document.querySelector("[data-top-preview]")) return;
       if (e.key === "Escape") {
-        setMedia(null);
-        setDoc(null);
-        setCategory(null);
+        onEditorEscape();
       }
       if (e.key === "Tab" && dialog) {
         const all = Array.from(
@@ -278,12 +369,19 @@ export function AdminPanel() {
       .catch((e) => {
         if (!String(e.message).includes("Войдите")) setError(e.message);
       })
-      .finally(() => setChecking(false));
+      .finally(() => {
+        setChecking(false);
+        const section = new URLSearchParams(window.location.search).get(
+          "section",
+        );
+        if (section === "inquiries") setPage(4);
+        if (section === "gallery") setPage(1);
+      });
     return () => previews.current.forEach((u) => URL.revokeObjectURL(u));
   }, []);
   function newDoc(kind: CmsDocument["kind"]) {
     setLang("bg");
-    setDoc({
+    const initial: CmsDocument = {
       id: "",
       kind,
       slug: "",
@@ -296,7 +394,8 @@ export function AdminPanel() {
       cover_media_id: null,
       published: false,
       sort_order: data.documents.filter((d) => d.kind === kind).length,
-    });
+    };
+    openDoc(initial);
   }
   function selectFiles(list: FileList | null) {
     previews.current.forEach((u) => URL.revokeObjectURL(u));
@@ -574,7 +673,9 @@ export function AdminPanel() {
       </main>
     );
   const docs = data.documents.filter(
-    (d) => d.kind === (page === 2 ? "service" : page === 3 ? "post" : "banner"),
+    (d) =>
+      !d.content_bg.adminDraftOf &&
+      d.kind === (page === 2 ? "service" : page === 3 ? "post" : "banner"),
   );
   const filteredMedia = data.media.filter((m) =>
     `${m.title_bg} ${m.title_en}`.toLowerCase().includes(query.toLowerCase()),
@@ -591,6 +692,48 @@ export function AdminPanel() {
       ? doc.content_bg
       : doc.content_en
     : null;
+  async function saveMedia(published: boolean) {
+    if (!media) return;
+    await run(
+      async () => {
+        const saved = await api("save", {
+          table: "media",
+          record: { ...media, published },
+        });
+        setMedia(saved);
+        setRecordBaseline(JSON.stringify(saved));
+        await refresh();
+      },
+      published
+        ? adminLang === "bg"
+          ? "Публикувано"
+          : "Опубликовано"
+        : adminLang === "bg"
+          ? "Запазено като непубликуван материал"
+          : "Сохранено как неопубликованный материал",
+    );
+  }
+  async function saveDocument(published: boolean) {
+    if (!doc) return;
+    await run(
+      async () => {
+        const saved = await api(published ? "save" : "document-draft", {
+          table: "documents",
+          record: { ...doc, published, id: doc.id || undefined },
+        });
+        setDoc(saved);
+        setRecordBaseline(JSON.stringify(saved));
+        await refresh();
+      },
+      published
+        ? adminLang === "bg"
+          ? "Публикувано"
+          : "Опубликовано"
+        : adminLang === "bg"
+          ? "Черновата е запазена"
+          : "Черновик сохранён",
+    );
+  }
   function patchContent(key: string, value: unknown) {
     if (!doc || !editContent) return;
     setDoc({
@@ -603,6 +746,26 @@ export function AdminPanel() {
   }
   return (
     <div className={styles.shell} lang={adminLang}>
+      <input
+        ref={uploadInput}
+        className={styles.hiddenPicker}
+        type="file"
+        multiple
+        accept={uploadAccept}
+        aria-label={
+          adminLang === "bg"
+            ? "Бързо качване на файлове"
+            : "Быстрая загрузка файлов"
+        }
+        onChange={(e) => {
+          if (e.target.files?.length) {
+            selectFiles(e.target.files);
+            setPage(1);
+          }
+          e.target.value = "";
+        }}
+      />
+
       <div className={styles.mobileBar}>
         <button
           aria-controls="cms-navigation"
@@ -651,16 +814,9 @@ export function AdminPanel() {
           {(adminLang === "bg" ? bgMenus : menus).map((m, i) => (
             <button
               key={m}
-              disabled={!data.documents.length && i > 0}
+              disabled={!data.documents.length && i > 0 && i !== 11}
               aria-current={page === i ? "page" : undefined}
-              onClick={() => {
-                setPage(i);
-                setMenuOpen(false);
-                setQuery("");
-                setStatus("");
-                setDoc(null);
-                setMedia(null);
-              }}
+              onClick={() => goTo(i)}
             >
               <MenuIcon index={i} />
               {m}
@@ -675,6 +831,7 @@ export function AdminPanel() {
           disabled={busy}
           onClick={() =>
             run(async () => {
+              if (!allowAdminNavigation()) return;
               await api("logout", {});
               setUser("");
               setData(empty);
@@ -701,7 +858,9 @@ export function AdminPanel() {
           </div>
           <button
             disabled={busy}
-            onClick={() => run(refresh, t("Данные обновлены"))}
+            onClick={() => {
+              if (allowAdminNavigation()) run(refresh, t("Данные обновлены"));
+            }}
           >
             {t("Обновить")}
           </button>
@@ -713,7 +872,19 @@ export function AdminPanel() {
         )}
         {message && (
           <p role="status" className={styles.notice}>
+            <span aria-hidden="true">✓ </span>
             {message}
+            <button
+              className={styles.dismissNotice}
+              aria-label={
+                adminLang === "bg"
+                  ? "Затвори известието"
+                  : "Закрыть уведомление"
+              }
+              onClick={() => setMessage("")}
+            >
+              ×
+            </button>
           </p>
         )}
         {busy && <p role="status">{t("Выполняется операция…")}</p>}
@@ -732,7 +903,7 @@ export function AdminPanel() {
             </button>
           </p>
         )}
-        {page >= 6 && (
+        {page >= 6 && page <= 10 && (
           <ManagementWorkspace
             key={page}
             section={
@@ -754,12 +925,95 @@ export function AdminPanel() {
         )}
         {page === 0 && (
           <>
+            <section className={styles.welcome}>
+              <div>
+                <p className={styles.eyebrow}>
+                  {adminLang === "bg"
+                    ? "ВАШИЯТ САЙТ. ВАШИЯТ КОНТРОЛ."
+                    : "ВАШ САЙТ. ВАШ КОНТРОЛЬ."}
+                </p>
+                <h2>
+                  {adminLang === "bg"
+                    ? "Нека създадем нещо красиво"
+                    : "Создавайте, публикуйте, развивайте"}
+                </h2>
+                <p>
+                  {adminLang === "bg"
+                    ? "Материали, съдържание и клиенти — на едно място."
+                    : "Материалы, контент и обращения клиентов — в одном месте."}
+                </p>
+              </div>
+              <a href="/bg" target="_blank" rel="noreferrer">
+                {adminLang === "bg" ? "Отвори сайта" : "Открыть сайт"} ↗
+              </a>
+            </section>
+            <section
+              className={styles.quickActions}
+              aria-label={
+                adminLang === "bg" ? "Бързи действия" : "Быстрые действия"
+              }
+            >
+              <button onClick={() => quickUpload(false)}>
+                <MenuIcon index={1} />
+                <span>
+                  {adminLang === "bg" ? "Качи снимки" : "Загрузить фото"}
+                </span>
+              </button>
+              <button onClick={() => quickUpload(true)}>
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                >
+                  <rect x="3" y="5" width="14" height="14" rx="3" />
+                  <path d="m17 10 4-3v10l-4-3" />
+                </svg>
+                <span>
+                  {adminLang === "bg" ? "Качи видео" : "Загрузить видео"}
+                </span>
+              </button>
+              <button
+                onClick={() => {
+                  if (!allowAdminNavigation()) return;
+                  goTo(3);
+                  newDoc("post");
+                }}
+              >
+                <MenuIcon index={3} />
+                <span>
+                  {adminLang === "bg" ? "Нова статия" : "Создать статью"}
+                </span>
+              </button>
+              <button onClick={() => goTo(7)}>
+                <MenuIcon index={7} />
+                <span>
+                  {adminLang === "bg" ? "Промени цени" : "Изменить цены"}
+                </span>
+              </button>
+              <button
+                onClick={() => {
+                  if (!allowAdminNavigation()) return;
+                  setSettingsTab("promotions");
+                  goTo(5);
+                }}
+              >
+                <MenuIcon index={5} />
+                <span>
+                  {adminLang === "bg" ? "Нова промоция" : "Создать акцию"}
+                </span>
+              </button>
+            </section>
             <div className={styles.stats}>
               {[
                 [t("Материалы"), data.media.length],
                 [
                   t("Статьи"),
-                  data.documents.filter((d) => d.kind === "post").length,
+                  data.documents.filter(
+                    (d) => d.kind === "post" && !d.content_bg.adminDraftOf,
+                  ).length,
                 ],
                 [
                   t("Новые заявки"),
@@ -773,30 +1027,13 @@ export function AdminPanel() {
                 </article>
               ))}
             </div>
-            <section className={styles.card}>
-              <h2>{t("Постоянная база данных и облачные файлы")}</h2>
-              <p>
-                {t(
-                  "Материалы сохраняются в Supabase. После публикации изменения видны на сайте без нового развёртывания. Черновики доступны только администратору.",
-                )}
-              </p>
-              <button
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    await api("seed", {});
-                    await refresh();
-                  }, t("Существующие материалы импортированы без перезаписи"))
-                }
-              >
-                {t("Импортировать существующий контент")}
-              </button>
-              <p>
-                {t(
-                  "Первый запуск: импортируйте текущие фото, видео, статьи и услуги. Повторный импорт не перезаписывает правки.",
-                )}
-              </p>
-            </section>
+            <InquiryDashboard
+              rows={data.inquiries}
+              lang={adminLang}
+              onOpen={() => goTo(4)}
+            />
+            <AdminInstall lang={adminLang} />
+            <AdminPush lang={adminLang} onSetup={() => goTo(11)} />
             <section className={styles.card}>
               <h2>{t("Последние заявки")}</h2>
               {data.inquiries.slice(0, 5).map((i) => (
@@ -869,15 +1106,21 @@ export function AdminPanel() {
                   }
                 >
                   {selectedIds.length
-                    ? "Снять выбор / Отмени избора"
-                    : "Выбрать все / Избери всички"}
+                    ? adminLang === "bg"
+                      ? "Отмени избора"
+                      : "Снять выбор"
+                    : adminLang === "bg"
+                      ? "Избери всички"
+                      : "Выбрать все"}
                 </button>
                 <select
                   aria-label={t("Категория")}
                   value={bulkCategory}
                   onChange={(e) => setBulkCategory(e.target.value)}
                 >
-                  <option value="">Без категории / Без категория</option>
+                  <option value="">
+                    {adminLang === "bg" ? "Без категория" : "Без категории"}
+                  </option>
                   {data.categories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.title_bg}
@@ -899,14 +1142,16 @@ export function AdminPanel() {
                     })
                   }
                 >
-                  Переместить / Премести
+                  {adminLang === "bg" ? "Премести" : "Переместить"}
                 </button>
                 <select
-                  aria-label="Альбом / Албум"
+                  aria-label={adminLang === "bg" ? "Албум" : "Альбом"}
                   value={bulkAlbum}
                   onChange={(e) => setBulkAlbum(e.target.value)}
                 >
-                  <option value="">Альбом / Албум</option>
+                  <option value="">
+                    {adminLang === "bg" ? "Албум" : "Альбом"}
+                  </option>
                   {albums
                     .filter((a) => !a.deleted_at)
                     .map((a) => (
@@ -929,7 +1174,7 @@ export function AdminPanel() {
                     })
                   }
                 >
-                  В альбом / В албум
+                  {adminLang === "bg" ? "В албум" : "В альбом"}
                 </button>
                 <button
                   disabled={busy || !selectedIds.length}
@@ -937,7 +1182,9 @@ export function AdminPanel() {
                     run(async () => {
                       if (
                         !confirm(
-                          "Переместить выбранное в корзину? / В кошчето?",
+                          adminLang === "bg"
+                            ? "Да се преместят ли избраните материали в кошчето?"
+                            : "Переместить выбранное в корзину?",
                         )
                       )
                         return;
@@ -951,7 +1198,7 @@ export function AdminPanel() {
                     })
                   }
                 >
-                  В корзину / В кошчето
+                  {adminLang === "bg" ? "В кошчето" : "В корзину"}
                 </button>
               </div>
               <input
@@ -982,26 +1229,107 @@ export function AdminPanel() {
                     }}
                     className={styles.media}
                   >
-                    {m.kind === "image" ? (
-                      <img src={m.source_path} alt={m.title_bg} />
-                    ) : (
-                      <video
-                        src={m.source_path}
-                        poster={m.poster_path || undefined}
-                        controls
-                        preload="none"
-                      />
-                    )}
+                    <button
+                      type="button"
+                      className={styles.mediaPreviewButton}
+                      aria-label={`${adminLang === "bg" ? "Преглед" : "Просмотр"}: ${m.title_bg || m.title_en}`}
+                      onClick={() =>
+                        setViewer(
+                          data.media.findIndex((item) => item.id === m.id),
+                        )
+                      }
+                    >
+                      {m.kind === "image" ? (
+                        <img
+                          src={
+                            m.source_path.startsWith("/media/")
+                              ? `${m.source_path}?thumbnail=1`
+                              : m.source_path
+                          }
+                          alt={m.alt_bg || m.title_bg}
+                        />
+                      ) : (
+                        <>
+                          <video
+                            src={m.source_path}
+                            poster={m.poster_path || undefined}
+                            preload="none"
+                            muted
+                            playsInline
+                          />
+                          <span className={styles.playBadge} aria-hidden="true">
+                            ▶
+                          </span>
+                        </>
+                      )}
+                    </button>
+                    <details className={styles.contextMenu}>
+                      <summary
+                        aria-label={
+                          adminLang === "bg"
+                            ? "Действия с материала"
+                            : "Действия с материалом"
+                        }
+                      >
+                        ⋯
+                      </summary>
+                      <div>
+                        <button
+                          onClick={() =>
+                            setViewer(
+                              data.media.findIndex((item) => item.id === m.id),
+                            )
+                          }
+                        >
+                          {adminLang === "bg"
+                            ? "Преглед на цял екран"
+                            : "Полноэкранный просмотр"}
+                        </button>
+                        <button onClick={() => openMedia(m)}>
+                          {t("Редактировать")}
+                        </button>
+                        <button
+                          disabled={busy}
+                          onClick={() =>
+                            run(async () => {
+                              await api("save", {
+                                table: "media",
+                                record: { ...m, published: !m.published },
+                              });
+                              await refresh();
+                            })
+                          }
+                        >
+                          {m.published
+                            ? adminLang === "bg"
+                              ? "Скрий"
+                              : "Скрыть"
+                            : adminLang === "bg"
+                              ? "Публикувай"
+                              : "Опубликовать"}
+                        </button>
+                        <button
+                          disabled={busy}
+                          onClick={() => remove("media", m.id)}
+                        >
+                          {adminLang === "bg" ? "В кошчето" : "В корзину"}
+                        </button>
+                      </div>
+                    </details>
                     <strong>{m.title_bg || m.title_en}</strong>
                     <small>
-                      {m.published ? t("Опубликовано") : t("Черновик")}
+                      {publicationLabel(m.published, adminLang)}
                       {m.featured_home ? t(" · На главной") : ""}
                     </small>
                     <div className={styles.actions}>
                       <label className={styles.check}>
                         <input
                           type="checkbox"
-                          aria-label="Выбрать материал / Избери материал"
+                          aria-label={
+                            adminLang === "bg"
+                              ? "Избери материал"
+                              : "Выбрать материал"
+                          }
                           checked={selectedIds.includes(m.id)}
                           onChange={(e) =>
                             setSelectedIds((old) =>
@@ -1012,7 +1340,7 @@ export function AdminPanel() {
                           }
                         />
                       </label>
-                      <button onClick={() => setMedia(m)}>
+                      <button onClick={() => openMedia(m)}>
                         {t("Редактировать")}
                       </button>
                       <button
@@ -1055,14 +1383,14 @@ export function AdminPanel() {
                   <span>
                     {c.title_bg} / {c.title_en}
                   </span>
-                  <button onClick={() => setCategory(c)}>
+                  <button onClick={() => openCategory(c)}>
                     {t("Редактировать")}
                   </button>
                 </div>
               ))}
               <button
                 onClick={() =>
-                  setCategory({
+                  openCategory({
                     slug: "",
                     title_bg: "",
                     title_en: "",
@@ -1108,14 +1436,21 @@ export function AdminPanel() {
                     {d.content_bg.title || d.content_en.title || d.slug}
                   </strong>
                   <p>
-                    {d.published ? t("Опубликовано") : "Скрыто / черновик"} ·{" "}
-                    {d.slug}
+                    {d.published ? t("Опубликовано") : t("Скрыто / черновик")}{" "}
+                    {data.documents.some(
+                      (copy) => copy.content_bg.adminDraftOf === d.id,
+                    ) && (
+                      <span className={styles.draftBadge}>
+                        {adminLang === "bg" ? "Има чернова" : "Есть черновик"}
+                      </span>
+                    )}{" "}
+                    · {d.slug}
                   </p>
                 </div>
                 <div className={styles.actions}>
                   <button
                     onClick={() => {
-                      setDoc(d);
+                      openDoc(d);
                       setLang("bg");
                     }}
                   >
@@ -1234,6 +1569,7 @@ export function AdminPanel() {
           <>
             <ManagementWorkspace
               section="settings"
+              initialKey={settingsTab}
               lang={adminLang}
               media={data.media}
               documents={data.documents}
@@ -1249,10 +1585,84 @@ export function AdminPanel() {
                 {adminLang === "bg" ? t("Добави банер") : t("Добавить баннер")}
               </button>
               {docs.map((d) => (
-                <button key={d.id} onClick={() => setDoc(d)}>
+                <button key={d.id} onClick={() => openDoc(d)}>
                   {d.content_bg.title || d.content_en.title}
                 </button>
               ))}
+            </section>
+            <section className={styles.card}>
+              <h2>
+                {adminLang === "bg"
+                  ? "Поддръжка и резервни копия"
+                  : "Обслуживание и резервные копии"}
+              </h2>
+              <p>
+                {adminLang === "bg"
+                  ? "Изтегляне и възстановяване на архиви и технически инструкции са отделени от ежедневните настройки."
+                  : "Архивы, восстановление и технические инструкции отделены от повседневных настроек."}
+              </p>
+              <button onClick={() => goTo(11)}>
+                {adminLang === "bg"
+                  ? "Техническа поддръжка"
+                  : "Техническое обслуживание"}{" "}
+                ↗
+              </button>
+            </section>
+            <section className={styles.card}>
+              <h2>{t("Изменить пароль")}</h2>
+              <Field
+                label={t("Текущий пароль")}
+                type="password"
+                value={current}
+                onChange={setCurrent}
+              />
+              <Field
+                label={t("Новый пароль (минимум 12 символов, буквы и цифры)")}
+                type="password"
+                value={nextPassword}
+                onChange={setNextPassword}
+              />
+              <button
+                disabled={busy}
+                onClick={() =>
+                  run(async () => {
+                    await api("password", { current, password: nextPassword });
+                    setCurrent("");
+                    setNextPassword("");
+                    setUser("");
+                  }, t("Пароль изменён. Войдите снова."))
+                }
+              >
+                {t("Сменить пароль и завершить сеансы")}
+              </button>
+            </section>
+          </>
+        )}
+        {page === 11 && (
+          <>
+            <section className={styles.card}>
+              <h2>{t("Постоянная база данных и облачные файлы")}</h2>
+              <p>
+                {t(
+                  "Материалы сохраняются в Supabase. После публикации изменения видны на сайте без нового развёртывания. Черновики доступны только администратору.",
+                )}
+              </p>
+              <button
+                disabled={busy}
+                onClick={() =>
+                  run(async () => {
+                    await api("seed", {});
+                    await refresh();
+                  }, t("Существующие материалы импортированы без перезаписи"))
+                }
+              >
+                {t("Импортировать существующий контент")}
+              </button>
+              <p>
+                {t(
+                  "Первый запуск: импортируйте текущие фото, видео, статьи и услуги. Повторный импорт не перезаписывает правки.",
+                )}
+              </p>
             </section>
             <section className={styles.card}>
               <h2>{t("Резервные копии")}</h2>
@@ -1372,34 +1782,30 @@ export function AdminPanel() {
               </details>
             </section>
             <section className={styles.card}>
-              <h2>{t("Изменить пароль")}</h2>
-              <Field
-                label={t("Текущий пароль")}
-                type="password"
-                value={current}
-                onChange={setCurrent}
-              />
-              <Field
-                label={t("Новый пароль (минимум 12 символов, буквы и цифры)")}
-                type="password"
-                value={nextPassword}
-                onChange={setNextPassword}
-              />
-              <button
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    await api("password", { current, password: nextPassword });
-                    setCurrent("");
-                    setNextPassword("");
-                    setUser("");
-                  }, t("Пароль изменён. Войдите снова."))
-                }
-              >
-                {t("Сменить пароль и завершить сеансы")}
-              </button>
+              <h2>
+                {adminLang === "bg" ? "Push и интеграции" : "Push и интеграции"}
+              </h2>
+              <p>
+                {adminLang === "bg"
+                  ? "За push собственикът трябва да приложи добавъчната миграция 03 и да настрои три защитени сървърни променливи: ADMIN_PUSH_PUBLIC_KEY, ADMIN_PUSH_PRIVATE_KEY, ADMIN_PUSH_SUBJECT. Не ги въвеждайте тук или в чата. След еднократно внедряване се абонирайте от всяко устройство."
+                  : "Для push владелец должен применить добавочную миграцию 03 и настроить три защищённые серверные переменные: ADMIN_PUSH_PUBLIC_KEY, ADMIN_PUSH_PRIVATE_KEY, ADMIN_PUSH_SUBJECT. Не вводите их здесь или в чате. После однократного развёртывания подпишитесь с каждого устройства."}
+              </p>
+              <p>
+                {adminLang === "bg"
+                  ? "Google статистиката не е свързана по Ваше желание. Не въвеждайте API ключове в редакторите. Настройките за push са описани отделно."
+                  : "Google-статистика не подключена по вашему решению. Не вводите API-ключи в редакторы. Настройка push описана отдельно."}
+              </p>
             </section>
           </>
+        )}
+        {viewer !== null && (
+          <MediaViewer
+            items={data.media}
+            index={viewer}
+            onChange={setViewer}
+            onClose={() => setViewer(null)}
+            lang={adminLang}
+          />
         )}
         {media && (
           <div
@@ -1424,12 +1830,12 @@ export function AdminPanel() {
               {(["bg", "en"] as const).map((l) => (
                 <div key={l}>
                   <Field
-                    label={`Название (${l.toUpperCase()})`}
+                    label={`${adminLang === "bg" ? "Заглавие" : "Название"} (${l.toUpperCase()})`}
                     value={media[`title_${l}`]}
                     onChange={(v) => setMedia({ ...media, [`title_${l}`]: v })}
                   />
                   <Field
-                    label={`Описание (${l.toUpperCase()})`}
+                    label={`${adminLang === "bg" ? "Описание" : "Описание"} (${l.toUpperCase()})`}
                     large
                     value={media[`description_${l}`]}
                     onChange={(v) =>
@@ -1473,6 +1879,12 @@ export function AdminPanel() {
                       const { url } = await api("file", { id: media.id });
                       const result = await generatePoster(media.id, url);
                       setMedia({ ...media, poster_path: result.poster });
+                      setRecordBaseline((previous) =>
+                        JSON.stringify({
+                          ...JSON.parse(previous || "{}"),
+                          poster_path: result.poster,
+                        }),
+                      );
                       await refresh();
                     }, t("Обложка создана из кадра видео"))
                   }
@@ -1523,16 +1935,9 @@ export function AdminPanel() {
                   </p>
                 </label>
               )}
-              <label className={styles.check}>
-                <input
-                  type="checkbox"
-                  checked={media.published}
-                  onChange={(e) =>
-                    setMedia({ ...media, published: e.target.checked })
-                  }
-                />
-                {t("Опубликовано")}
-              </label>
+              <p className={styles.recordStatus}>
+                {publicationLabel(media.published, adminLang)}
+              </p>
               {media.kind === "image" && (
                 <label className={styles.check}>
                   <input
@@ -1545,9 +1950,49 @@ export function AdminPanel() {
                   {t("Показывать на главной")}
                 </label>
               )}
-              <div className={styles.actions}>
-                <button disabled={busy}>{t("Сохранить")}</button>
-                <button type="button" onClick={() => setMedia(null)}>
+              <p className={styles.muted}>
+                {adminLang === "bg"
+                  ? "Запазването като чернова скрива материала от публичната галерия. За статии и услуги черновите се пазят отделно."
+                  : "Сохранение медиаматериала как черновика скрывает его из публичной галереи. У статей и услуг черновики хранятся отдельно."}
+              </p>
+              <div className={styles.editorDock}>
+                <span className={styles.saveState}>
+                  {recordDirty
+                    ? adminLang === "bg"
+                      ? "Незапазени промени"
+                      : "Есть изменения"
+                    : adminLang === "bg"
+                      ? "Без промени"
+                      : "Без изменений"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setViewer(
+                      Math.max(
+                        0,
+                        data.media.findIndex((m) => m.id === media.id),
+                      ),
+                    )
+                  }
+                >
+                  {t("Предпросмотр")}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => saveMedia(false)}
+                >
+                  {adminLang === "bg" ? "Запази чернова" : "Сохранить черновик"}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => saveMedia(true)}
+                >
+                  {adminLang === "bg" ? "Публикувай" : "Опубликовать"}
+                </button>
+                <button type="button" onClick={closeRecord}>
                   {t("Отмена")}
                 </button>
                 <button
@@ -1596,9 +2041,9 @@ export function AdminPanel() {
                 value={category.title_en || ""}
                 onChange={(v) => setCategory({ ...category, title_en: v })}
               />
-              <div className={styles.actions}>
+              <div className={styles.editorDock}>
                 <button disabled={busy}>{t("Сохранить")}</button>
-                <button type="button" onClick={() => setCategory(null)}>
+                <button type="button" onClick={closeRecord}>
                   {t("Отмена")}
                 </button>
                 {category.id && (
@@ -1626,14 +2071,7 @@ export function AdminPanel() {
               className={styles.editor}
               onSubmit={(e) => {
                 e.preventDefault();
-                run(async () => {
-                  await api("save", {
-                    table: "documents",
-                    record: { ...doc, id: doc.id || undefined },
-                  });
-                  setDoc(null);
-                  await refresh();
-                });
+                saveDocument(false);
               }}
             >
               <h2>
@@ -1646,7 +2084,9 @@ export function AdminPanel() {
                       : t("Настройки")}
               </h2>
               <Field
-                label="Адрес страницы / Адрес на страница"
+                label={
+                  adminLang === "bg" ? "Адрес на страницата" : "Адрес страницы"
+                }
                 value={doc.slug}
                 onChange={(v) => setDoc({ ...doc, slug: v })}
               />
@@ -1735,7 +2175,9 @@ export function AdminPanel() {
                 />
               )}
               <label>
-                Дополнительные фотографии (Ctrl/Cmd для выбора нескольких)
+                {adminLang === "bg"
+                  ? "Допълнителни снимки (изберете няколко)"
+                  : "Дополнительные фотографии (выберите несколько)"}
                 <select
                   multiple
                   value={editContent.images}
@@ -1828,19 +2270,47 @@ export function AdminPanel() {
                   ))}
                 </article>
               </details>
-              <label className={styles.check}>
-                <input
-                  type="checkbox"
-                  checked={doc.published}
-                  onChange={(e) =>
-                    setDoc({ ...doc, published: e.target.checked })
-                  }
-                />
-                {t("Опубликовать (иначе черновик)")}
-              </label>
-              <div className={styles.actions}>
-                <button disabled={busy}>{t("Сохранить")}</button>
-                <button type="button" onClick={() => setDoc(null)}>
+              <p className={styles.recordStatus}>
+                {doc.published
+                  ? adminLang === "bg"
+                    ? "На сайта има публикувана версия. Черновата не я заменя."
+                    : "На сайте есть опубликованная версия. Черновик не заменяет её."
+                  : adminLang === "bg"
+                    ? "Редактирате чернова. Използвайте „Публикувай“, за да приложите промените."
+                    : "Вы редактируете черновик. Нажмите «Опубликовать», чтобы применить изменения."}
+              </p>
+              <div className={styles.editorDock}>
+                <span className={styles.saveState}>
+                  {recordDirty
+                    ? adminLang === "bg"
+                      ? "Незапазени промени"
+                      : "Есть изменения"
+                    : adminLang === "bg"
+                      ? "Без промени"
+                      : "Без изменений"}
+                </span>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => saveDocument(false)}
+                >
+                  {adminLang === "bg" ? "Запази чернова" : "Сохранить черновик"}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setDocumentPreview(true)}
+                >
+                  {t("Предпросмотр")}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => saveDocument(true)}
+                >
+                  {adminLang === "bg" ? "Публикувай" : "Опубликовать"}
+                </button>
+                <button type="button" disabled={busy} onClick={closeRecord}>
                   {t("Отмена")}
                 </button>
                 {doc.id && (
@@ -1849,11 +2319,67 @@ export function AdminPanel() {
                     disabled={busy}
                     onClick={() => remove("documents", doc.id)}
                   >
-                    Удалить / скрыть
+                    {adminLang === "bg" ? "В кошчето" : "В корзину"}
                   </button>
                 )}
               </div>
             </form>
+          </div>
+        )}
+        {documentPreview && doc && editContent && (
+          <div
+            className={styles.previewOverlay}
+            data-preview-dialog
+            data-top-preview
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("Предпросмотр")}
+          >
+            <div className={styles.previewWindow}>
+              <header>
+                <h2>{t("Предпросмотр")}</h2>
+                <div className={styles.actions}>
+                  <button
+                    aria-pressed={documentDevice === "desktop"}
+                    onClick={() => setDocumentDevice("desktop")}
+                  >
+                    {adminLang === "bg" ? "Компютър" : "Компьютер"}
+                  </button>
+                  <button
+                    aria-pressed={documentDevice === "mobile"}
+                    onClick={() => setDocumentDevice("mobile")}
+                  >
+                    {adminLang === "bg" ? "Телефон" : "Телефон"}
+                  </button>
+                </div>
+                <button onClick={() => setDocumentPreview(false)}>
+                  {adminLang === "bg"
+                    ? "Назад към редактора"
+                    : "Назад к редактору"}{" "}
+                  ×
+                </button>
+              </header>
+              <article
+                className={styles.documentPreview}
+                style={{
+                  maxWidth: documentDevice === "mobile" ? 390 : 960,
+                  width: "100%",
+                  margin: "0 auto",
+                }}
+              >
+                {editContent.image && (
+                  <img src={editContent.image} alt={editContent.imageAlt} />
+                )}
+                <h1>{editContent.title}</h1>
+                <p className={styles.previewLead}>{editContent.description}</p>
+                {editContent.body.map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
+                {editContent.images.map((src) => (
+                  <img key={src} src={src} alt={editContent.imageAlt} />
+                ))}
+              </article>
+            </div>
           </div>
         )}
       </main>

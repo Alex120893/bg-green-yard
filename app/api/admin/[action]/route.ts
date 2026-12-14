@@ -170,6 +170,8 @@ export async function POST(
     const { db, user } = await requireAdmin();
     if (action === "logout") {
       await recordAdminEvent(user.id, "sign_out");
+      // Global signout also stops registered background notifications.
+      await db.from("cms_push_subscriptions").delete().eq("user_id", user.id);
       const r = await db.auth.signOut({ scope: "global" });
       if (r.error) throw r.error;
       return NextResponse.json({ ok: true });
@@ -373,6 +375,73 @@ export async function POST(
       if (r.error) throw r.error;
       return NextResponse.json({ signedUrl: r.data.signedUrl });
     }
+    if (action === "document-draft") {
+      const row = documentSchema.parse(body.record);
+      if (!row.id) {
+        const r = await db
+          .from("cms_documents")
+          .insert({ ...row, published: false })
+          .select()
+          .single();
+        if (r.error) throw r.error;
+        return NextResponse.json(r.data);
+      }
+      const source = await db
+        .from("cms_documents")
+        .select("id,published,kind")
+        .eq("id", row.id)
+        .single();
+      if (source.error || source.data.kind !== row.kind)
+        throw new Error("FORBIDDEN");
+      if (!source.data.published) {
+        const r = await db
+          .from("cms_documents")
+          .update({ ...row, published: false })
+          .eq("id", row.id)
+          .select()
+          .single();
+        if (r.error) throw r.error;
+        return NextResponse.json(r.data);
+      }
+      // A published record has a private working copy in the existing JSONB
+      // content model, not an update to its live body or publication flag.
+      const slug = `draft-${row.id}`;
+      const existing = await db
+        .from("cms_documents")
+        .select("id,content_bg")
+        .eq("kind", row.kind)
+        .eq("slug", slug)
+        .maybeSingle();
+      if (existing.error) throw existing.error;
+      if (existing.data && existing.data.content_bg?.adminDraftOf !== row.id)
+        throw new Error("FORBIDDEN");
+      const draft = {
+        ...row,
+        id: existing.data?.id,
+        slug,
+        published: false,
+        content_bg: {
+          ...row.content_bg,
+          adminDraftOf: row.id,
+          adminDraftSlug: row.slug,
+        },
+      };
+      const r = existing.data
+        ? await db
+            .from("cms_documents")
+            .update(draft)
+            .eq("id", existing.data.id)
+            .select()
+            .single()
+        : await db.from("cms_documents").insert(draft).select().single();
+      if (r.error) throw r.error;
+      return NextResponse.json({
+        ...r.data,
+        id: row.id,
+        slug: row.slug,
+        content_bg: row.content_bg,
+      });
+    }
     if (action === "save") {
       const input = z
         .object({
@@ -460,6 +529,15 @@ export async function POST(
             .single()
         : await db.from(tables[input.table]).insert(row).select().single();
       if (r.error) throw r.error;
+      if (input.table === "documents" && row.published && row.id) {
+        const cleanup = await db
+          .from("cms_documents")
+          .delete()
+          .eq("kind", row.kind)
+          .eq("slug", `draft-${row.id}`)
+          .eq("content_bg->>adminDraftOf", row.id);
+        if (cleanup.error) console.error("Private draft cleanup unavailable");
+      }
       return NextResponse.json(r.data);
     }
     if (action === "delete") {

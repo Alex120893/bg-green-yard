@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { deliverInquiryPush } from "./push";
 import "server-only";
 import { cache } from "react";
 import { systemClient, configured } from "./server";
@@ -104,6 +106,9 @@ export async function recordInquiry(data: {
   if (!configured()) return false;
   const r = await systemClient().from("cms_inquiries").insert(data);
   if (r.error) throw new Error("Inquiry persistence unavailable");
+  after(async () => {
+    await deliverInquiryPush();
+  });
   return true;
 }
 
