@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import PhotoSwipeLightbox from "photoswipe/lightbox";
+import { configureVideoLightbox } from "@/lib/gallery-video-lightbox";
 import { useEffect, useRef, useState } from "react";
 import { GalleryVideo } from "@/components/GalleryVideo";
 import type { Locale } from "@/lib/i18n";
@@ -67,6 +68,37 @@ export function PhotoGallery({
   function videoCard(video: Video, index: number) {
     return (
       <div key={video.src} className={styles.video} data-gallery-video>
+        <a
+          href={video.src}
+          data-pswp-type="video"
+          data-gallery-media
+          data-gallery-video-src={video.src}
+          data-gallery-video-poster={
+            video.poster ||
+            (!video.src.startsWith("/media/")
+              ? `/images/gallery/video-posters/${video.src
+                  .split("/")
+                  .pop()
+                  ?.replace(/\.mp4$/, ".jpg")}`
+              : "")
+          }
+          className={styles.expandVideo}
+          aria-label={
+            locale === "bg"
+              ? "Отвори видеото на цял екран"
+              : "Open video in fullscreen"
+          }
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+          >
+            <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" />
+          </svg>
+        </a>
         <GalleryVideo
           src={video.src}
           poster={video.poster}
@@ -80,7 +112,7 @@ export function PhotoGallery({
     if (!grid.current) return;
     const lightbox = new PhotoSwipeLightbox({
       gallery: grid.current,
-      children: "a[data-pswp-width]",
+      children: "a[data-gallery-media]",
       pswpModule: () => import("photoswipe"),
       bgOpacity: 0.97,
       initialZoomLevel: "fit",
@@ -98,6 +130,10 @@ export function PhotoGallery({
       errorMsg: t.error,
       indexIndicatorSep: " / ",
     });
+    configureVideoLightbox(
+      lightbox,
+      locale === "bg" ? "Видео от BG GREEN YARD" : "BG GREEN YARD video",
+    );
     let scrollY = 0;
     let previousOverflow = "";
     let opened = false;
@@ -106,6 +142,7 @@ export function PhotoGallery({
       scrollY = window.scrollY;
       previousOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
+      grid.current?.querySelectorAll("video").forEach((video) => video.pause());
     });
     lightbox.on("afterInit", () => {
       const element = lightbox.pswp?.element;
@@ -126,7 +163,7 @@ export function PhotoGallery({
     return () => {
       lightbox.destroy();
     };
-  }, [t]);
+  }, [t, locale]);
 
   function loadMore() {
     const firstNewPhoto =
@@ -146,6 +183,7 @@ export function PhotoGallery({
       <a
         key={`${category}-${photo.src}`}
         href={photo.src}
+        data-gallery-media
         data-pswp-width={photo.width}
         data-pswp-height={photo.height}
         data-cropped="true"
